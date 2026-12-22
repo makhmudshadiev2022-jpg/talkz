@@ -36,7 +36,7 @@ svg{display:block}
 .ib.no{background:#fff;color:var(--ink)}.ib.bye{background:#ff4d5e}
 input[type=text]{width:100%;height:50px;border-radius:16px;border:0;background:#fff;color:var(--ink);padding:0 16px;font-size:17px}
 input::placeholder{color:#75629a}
-.hello{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:7vh 22px 22px;gap:18px;overflow:auto}
+.hello{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:20px 22px 22px;gap:18px;overflow:auto}
 .hello .logo{width:min(82%,300px);margin:auto}
 .hello form{display:grid;gap:12px}
 .av{width:54px;height:54px;border-radius:18px;overflow:hidden;flex:none;position:relative}
@@ -114,7 +114,15 @@ nav button.on{color:var(--y);font-weight:700}
 .air .tag{position:absolute;left:12px;top:12px;background:#ff4d5e;color:#26004f;font-weight:700;border-radius:12px;padding:5px 11px;font-size:15px}
 .air .pose{position:absolute;left:12px;right:12px;bottom:12px;background:var(--ink);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px}
 #lt{font-size:30px;font-weight:900;color:var(--y);font-variant-numeric:tabular-nums}
-.rea{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:8px;padding:10px 12px 4px}.rea .btn{padding-inline:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:3px 18px}.chips .btn{flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg.l2{grid-template-columns:1fr 1fr}.seg button{min-height:48px;border-radius:14px;background:var(--deep);font-weight:700;font-size:15px;padding:6px 4px}.seg button.on{background:var(--y);color:var(--ink)}
+.casts{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
+.cast{width:232px;flex:none;border-radius:24px;overflow:hidden;background:var(--deep);text-align:left}.cast>svg{width:100%;height:96px}.cast>span{display:flex;gap:10px;align-items:center;padding:10px 12px 14px}.cast .av{width:44px;height:44px;border-radius:50%}
+.cast .tag2{position:absolute}.cast{position:relative}
+.tag2{display:inline-flex;align-items:center;gap:5px;background:#ff4d5e;color:#26004f;font-weight:700;font-size:14px;border-radius:10px;padding:3px 9px}.cast .tag2{left:10px;top:10px}
+.air .small{position:absolute;right:12px;top:12px;width:64px;height:64px;border-radius:50%;border:3px solid var(--y)}
+.badge{display:inline-block;background:var(--y);color:var(--ink);font-weight:700;font-size:14px;border-radius:9px;padding:2px 9px}
+.rea{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:8px;padding:10px 12px 4px}.rea .btn{padding-inline:10px;gap:6px;font-size:14px}
 #log{flex:1;min-height:0;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
 #log p{background:var(--deep);border-radius:14px;padding:7px 12px;align-self:flex-start;max-width:86%;overflow-wrap:anywhere}#log p.me{align-self:flex-end;background:var(--y);color:var(--ink)}
 .say{display:flex;gap:8px;padding:4px 12px}.say input{flex:1}
@@ -132,15 +140,348 @@ nav button.on{color:var(--y);font-weight:700}
 </head>
 <body>
 <div class="stage">
-<aside class="side"><div id="sidelogo"></div><h2>Прототип Talkz</h2>
-<ul><li><b>Помахать всем</b> и собрать комнату</li><li><b>Закрыть комнату</b> и подождать, пока кто-то помашет</li><li>Выбрать <b>комнату по настроению</b>: свидание, диско, йога</li><li>Сыграть в <b>«Зет»</b></li><li>Вытянуть карточку с <b>вопросом</b></li><li>Включить <b>кино</b> или <b>эфир</b> на всех</li></ul>
+<aside class="side" id="side"><div id="sidelogo"></div><h2>Прототип Talkz</h2>
+<ul><li><b>Помахать всем</b> и собрать комнату</li><li><b>Закрыть комнату</b> и подождать, пока кто-то помашет</li><li>Выбрать <b>комнату по настроению</b>: свидание, диско, йога</li><li>Сыграть в <b>«Зет»</b></li><li>Вытянуть карточку с <b>вопросом</b></li><li>Создать <b>свою комнату</b> или открытый эфир</li></ul>
 <p class="soft">Друзья здесь нарисованные, настоящих звонков пока нет.</p></aside>
 <main id="phone"><div id="scr"></div><div id="knock" aria-live="polite"></div><div id="toast" role="status"></div><div id="sheet"></div></main>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const put=(i,h)=>{const e=$(i);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+const put=(i,h)=>{const e=$(i);if(e&&e._h!==h){e._h=h;e.innerHTML=h;if(S.lang==='en')toEn(e)}};
+const tr=t=>S.lang==='en'?en(t):t;
+// Английский: словарь и правила для фраз с именами и числами
+const D={
+"Камила": "Kamila",
+"Тимур": "Timur",
+"Лола": "Lola",
+"Дина": "Dina",
+"Бек": "Bek",
+"Нигора": "Nigora",
+"Артём": "Artyom",
+"Малика": "Malika",
+"Рустам": "Rustam",
+"Санжар": "Sanjar",
+"Аня": "Anya",
+"Жасур": "Jasur",
+"Соня": "Sonya",
+"Эльдар": "Eldar",
+"Шеф Анвар": "Chef Anvar",
+"Эмма": "Emma",
+"Дерья": "Derya",
+"Юлия": "Yulia",
+"Знакомство": "Icebreakers",
+"Какая мелочь может сделать твой день?": "What small thing can make your day?",
+"Какую песню ты знаешь от первого до последнего слова?": "Which song do you know word for word?",
+"Где в городе ты чувствуешь себя лучше всего?": "Where in the city do you feel your best?",
+"Чему тебе хотелось бы научиться за один вечер?": "What would you love to learn in one evening?",
+"Какой запах сразу возвращает тебя в детство?": "Which smell takes you straight back to childhood?",
+"Что ты готовишь лучше всего?": "What do you cook best?",
+"Какой фильм ты можешь пересматривать бесконечно?": "Which film could you rewatch forever?",
+"О чём ты можешь говорить целый час без подготовки?": "What could you talk about for an hour with no preparation?",
+"Поближе": "Closer",
+"Какие слова ты помнишь до сих пор?": "Which words have stayed with you to this day?",
+"Когда в последний раз тебе было по-настоящему спокойно?": "When did you last feel truly calm?",
+"За что ты себя уважаешь?": "What do you respect yourself for?",
+"Что люди чаще всего понимают о тебе неправильно?": "What do people most often get wrong about you?",
+"Какой совет изменил твою жизнь?": "What advice changed your life?",
+"Чего ты сейчас боишься, но всё равно делаешь?": "What scares you right now, but you do it anyway?",
+"Кому тебе давно хочется позвонить?": "Who have you been meaning to call?",
+"Что для тебя значит быть рядом?": "What does being there for someone mean to you?",
+"Для двоих": "For two",
+"Что ты помнишь о нашем первом разговоре?": "What do you remember about our first conversation?",
+"Какая моя привычка тебя смешит?": "Which habit of mine makes you laugh?",
+"Куда поедем, как только сможем?": "Where shall we go as soon as we can?",
+"Когда тебе особенно не хватает меня рядом?": "When do you miss me most?",
+"Какой обычный день ты хочешь прожить вместе ещё раз?": "Which ordinary day together would you live again?",
+"Как мне лучше поддержать тебя, когда тяжело?": "How can I best support you when things are hard?",
+"Какая песня про нас?": "Which song is about us?",
+"Что мы ещё ни разу не пробовали вместе?": "What have we never tried together?",
+"Дегустация": "Tasting",
+"На что похож первый глоток или кусочек?": "What does the first sip or bite remind you of?",
+"Какой цвет у этого вкуса?": "What colour is this taste?",
+"С чем это лучше всего сочетается?": "What would this go best with?",
+"Кому из друзей это точно понравится?": "Which friend would definitely love this?",
+"Что из детства напоминает этот вкус?": "What from childhood does this taste bring back?",
+"Поставь оценку от 1 до 10 и объясни её.": "Rate it from 1 to 10 and explain why.",
+"Угадай, из какой страны этот продукт.": "Guess which country this comes from.",
+"Чего здесь не хватает?": "What is missing here?",
+"Английский": "English",
+"Смешные": "Funny",
+"Какая твоя самая нелепая покупка?": "What is the silliest thing you ever bought?",
+"Кто из компании первым потеряется в поездке?": "Who here would get lost first on a trip?",
+"Покажи своё лицо, когда звонит незнакомый номер.": "Show your face when an unknown number calls.",
+"Какое прозвище у тебя было в школе?": "What was your nickname at school?",
+"Кем ты точно не сможешь работать и дня?": "Which job could you not do for even a day?",
+"Какое сообщение ты случайно отправляешь не туда?": "What message have you sent to the wrong person?",
+"Изобрази кого-нибудь из этой комнаты.": "Do an impression of someone in this room.",
+"Какой закон ты введёшь первым, если станешь главным на день?": "What is your first law if you rule for a day?",
+"Последний трамвай": "The Last Tram",
+"1 ч 38 мин": "1 h 38 min",
+"Кот на крыше": "Cat on the Roof",
+"1 ч 12 мин": "1 h 12 min",
+"Озеро в июле": "Lake in July",
+"2 ч 05 мин": "2 h 05 min",
+"О, я давно хочу это посмотреть": "Oh, I have wanted to see this for ages",
+"Сделайте погромче": "Turn it up",
+"Подождите, а кто это?": "Wait, who is that?",
+"Ахаха, вот это момент": "Haha, what a moment",
+"Поставьте на паузу, я за чаем": "Pause it, I am getting tea",
+"Так, никому не спойлерить": "No spoilers, anyone",
+"Красиво снято": "Beautifully shot",
+"Кинозал": "Cinema",
+"Один фильм у всех сразу, болтайте прямо поверх": "One film for everyone at once, chat right over it",
+"Свидание": "Date night",
+"Комната на двоих: свечи, вино и вопросы для пары": "A room for two: candles, wine and questions for couples",
+"Увидеться на кофе": "Coffee catch-up",
+"Десять минут поболтать, как в кофейне за углом": "A ten-minute chat, like the café round the corner",
+"Бизнес-завтрак": "Business breakfast",
+"Встреча по делу: один показывает, остальные смотрят": "A work meeting: one person presents, the rest watch",
+"Ужин": "Dinner",
+"Все за одним столом, даже если вы в разных городах": "Everyone at one table, even from different cities",
+"Диско": "Disco",
+"Свет, шар и общий танцпол. Есть кнопка с музыкой": "Lights, a mirror ball and one dance floor. Has a music button",
+"Язык вместе": "Language practice",
+"Разговорная практика: тяните вопросы и отвечайте по-английски": "Speaking practice: draw questions and answer in English",
+"Готовим вместе": "Cook together",
+"Один рецепт на всех: ведущий готовит, остальные повторяют": "One recipe for all: the host cooks, everyone follows",
+"Чай, сыр, шоколад: пробуете одно и то же и сравниваете вкусы": "Tea, cheese, chocolate: try the same thing and compare",
+"Музеи и выставки": "Museums and exhibitions",
+"Один идёт по залу с камерой, остальные смотрят и обсуждают": "One person walks the hall with a camera, the rest watch and discuss",
+"Шопинг": "Shopping",
+"Показывайте находки и советуйтесь: берём или нет": "Show your finds and ask friends: buy it or not",
+"Путешествие": "Travel",
+"Гуляйте по чужому городу вместе с тем, кто сейчас там": "Walk a new city with someone who is there right now",
+"Тренировка": "Workout",
+"Один ведёт, остальные повторяют. Таймер общий": "One leads, the rest follow. Shared timer",
+"Йога": "Yoga",
+"Спокойный свет, ведущий показывает позы, все дышат вместе": "Soft light, the host shows poses, everyone breathes together",
+"Приседания": "Squats",
+"Планка": "Plank",
+"Прыжки": "Jumping jacks",
+"Поза дерева": "Tree pose",
+"Поза воина": "Warrior pose",
+"Собака мордой вниз": "Downward dog",
+"Эта комната только для двоих": "This room is only for two",
+"В комнате уже 8 человек. В Премиуме будет до 15": "The room already has 8 people. Premium will allow 15",
+"Ты в эфире, тебя видят все": "You are live, everyone can see you",
+"Теперь у тебя статус «Креатор», бесплатно": "You now have Creator status, for free",
+"Жасур и Соня открывают дверь": "Jasur and Sonya open the door",
+"Вы на связи": "You are connected",
+"Ты": "You",
+"Твой ход: положи карту того же цвета или с тем же значком": "Your turn: play a card with the same colour or symbol",
+"Ходим в другую сторону": "Play goes the other way",
+"Твой ход": "Your turn",
+"Не прозвучало «Talkz!». Две карты тебе": "You did not shout “Talkz!”. Take two cards",
+"Z, любой цвет": "Z, any colour",
+"Разделы": "Sections",
+"Друзья": "Friends",
+"Комнаты": "Rooms",
+"Игры": "Games",
+"Я": "Me",
+"Машем…": "Waving…",
+"Вместе": "Join",
+"Не сейчас": "Not now",
+"Помахать": "Wave",
+"Заявка отправлена": "Request sent",
+"Машет в ответ": "Waves back",
+"Не в сети": "Offline",
+"В сети": "Online",
+"Собрать всех в комнату": "Bring everyone together",
+"Машем друзьям…": "Waving to friends…",
+"Открыть комнату": "Open the room",
+"Помахать всем": "Wave to everyone",
+"Открыть свою комнату": "Open my room",
+"Сейчас болтают": "Chatting now",
+"Закрытая комната": "Private room",
+"Открытая комната": "Open room",
+"Зайти": "Join",
+"Зет": "Zet",
+"Карты: цвет к цвету, значок к значку. Осталась одна? Кричи «Talkz!»": "Cards: match the colour or the symbol. One left? Shout “Talkz!”",
+"Вопросы": "Questions",
+"Тяните карточки и отвечайте по кругу. 6 колод": "Draw cards and take turns to answer. 6 decks",
+"Появятся позже": "Coming later",
+"Бильярд": "Pool",
+"Прыг-птичка": "Hop bird",
+"Догонялки": "Tag",
+"Пока только идея": "Just an idea for now",
+"Сколько игр будет в Премиуме": "How many games Premium will have",
+"Создать свою комнату": "Create your own room",
+"Мои комнаты": "My rooms",
+"Без темы": "No theme",
+"Открыть": "Open",
+"Открытые эфиры": "Open streams",
+"Все языки": "All languages",
+"Комнаты по настроению": "Rooms for every mood",
+"Креатор": "Creator",
+"Твой канал": "Your channel",
+"Подписчики. Их может быть сколько угодно": "Subscribers. There is no limit",
+"Стань креатором": "Become a creator",
+"Запусти открытый эфир, и статус включится сам. Это бесплатно, число зрителей и подписчиков не ограничено.": "Start an open stream and the status switches on by itself. It is free, with no limit on viewers or subscribers.",
+"Запустить открытый эфир": "Start an open stream",
+"Позже: если эфиры попадают в Премиум, креатор получает долю. Условия ещё не придуманы.": "Later: if streams become part of Premium, the creator gets a share. Terms are not decided yet.",
+"Язык приложения": "App language",
+"Другие языки добавим позже.": "More languages will come later.",
+"Показывать мой город": "Show my city",
+"Друзья видят только город, без точного адреса": "Friends see only the city, never the exact address",
+"Talkz Премиум": "Talkz Premium",
+"Больше людей, игр и времени": "More people, games and time",
+"Начать демо сначала": "Restart the demo",
+"Это прототип. Друзья, комнаты и фильмы вымышленные, камера и микрофон не включаются.": "This is a prototype. Friends, rooms and films are made up, and the camera and microphone never turn on.",
+"Победа твоя!": "You win!",
+"Сыграть ещё": "Play again",
+"Вернуться к разговору": "Back to the chat",
+"Взять карту": "Draw a card",
+"Крикнуть «Talkz!»": "Shout “Talkz!”",
+"Пропустить ход": "Skip turn",
+"Нечем ходить? Нажми на колоду": "Nothing to play? Tap the deck",
+"Подожди свой ход": "Wait for your turn",
+"Отвечаешь ты": "You answer",
+"Другой вопрос": "Another one",
+"Дальше": "Next",
+"Твоя очередь": "Your turn",
+"Нажми, чтобы вытянуть карточку": "Tap to draw a card",
+"Ты в эфире": "You are live",
+"Эфир открыт: зайти может любой": "Open stream: anyone can join",
+"Можно смотреть или попросить слово": "Watch, or ask to speak",
+"Все в комнате видят тебя крупно": "Everyone in the room sees you full size",
+"Все смотрят один эфир": "Everyone is watching one stream",
+"Сердце": "Heart",
+"Звезда": "Star",
+"Ждём ответа": "Waiting",
+"Попросить слово": "Ask to speak",
+"Позвать": "Invite",
+"Передать": "Pass on",
+"Что смотрим?": "What are we watching?",
+"Канал Talkz": "Talkz channel",
+"Идея: подборка видео партнёров с YouTube и Rutube, которую можно включить всей комнате": "Idea: partner videos from YouTube and Rutube that the whole room can play",
+"Свой онлайн-кинотеатр": "Your own streaming service",
+"Идея: каждый входит под своей подпиской, а Talkz включает фильм у всех одновременно. Ещё обдумываем": "Idea: everyone signs in with their own subscription and Talkz starts the film for all at once. Still thinking about it",
+"Фильмы вымышленные. Бесплатно можно смотреть до 2 часов подряд, в Премиуме без ограничений.": "The films are made up. Watch up to 2 hours in a row for free, with no limit in Premium.",
+"Пауза для всех": "Pause for everyone",
+"Включить для всех": "Play for everyone",
+"Написать всем": "Message everyone",
+"Сообщение": "Message",
+"Отправить": "Send",
+"Ещё не в друзьях": "Not friends yet",
+"Позвонить сразу": "Call now",
+"Помахать значит сказать «привет». Звонок начнётся, только если оба захотят.": "Waving means saying hi. The call starts only if you both want it.",
+"Пожаловаться": "Report",
+"Заблокировать": "Block",
+"Машем в закрытую комнату": "Waving to a private room",
+"Ждём ответа…": "Waiting for an answer…",
+"Жасур и Соня решают, впустить тебя или нет": "Jasur and Sonya are deciding whether to let you in",
+"Отменить": "Cancel",
+"Добавить друга": "Add a friend",
+"Имя или ник": "Name or nickname",
+"Отправить заявку": "Send request",
+"Позвать в комнату": "Invite to the room",
+"Заходит": "Joining",
+"Все, кто в сети, уже здесь.": "Everyone online is already here.",
+"Кто ведёт эфир?": "Who is streaming?",
+"Один показывает, остальные смотрят. Передать эфир можно в любой момент.": "One person shows, the rest watch. You can pass the stream on at any time.",
+"Выбрать": "Choose",
+"Своя комната": "Your own room",
+"Название": "Name",
+"Например, наша компания": "For example, our crew",
+"Тема": "Theme",
+"Язык комнаты": "Room language",
+"Язык комнаты:": "Room language:",
+"Комната закрытая и только для двоих. Позвать можно лишь того, кто уже в друзьях.": "This room is private and only for two. You can invite only someone who is already a friend.",
+"Кто может войти": "Who can join",
+"Кого впущу": "Invite only",
+"Все": "Everyone",
+"Друг машет, а ты решаешь, впустить или нет.": "A friend waves and you decide whether to let them in.",
+"Друзья заходят сами.": "Friends can walk right in.",
+"Друзья заходят сами": "Friends can walk right in",
+"Открытый эфир: смотреть может любой, в кадр попадает только тот, кого ты выберешь.": "Open stream: anyone can watch, and only people you choose appear on screen.",
+"Начать эфир": "Go live",
+"Выбери цвет": "Choose a colour",
+"Бесплатно": "Free",
+"Премиум": "Premium",
+"Людей в комнате": "People in a room",
+"Время игры": "Game time",
+"с лимитом": "limited",
+"без лимита": "no limit",
+"Кино вместе": "Films together",
+"2 часа": "2 hours",
+"Цену ещё нужно придумать. Купить в прототипе нельзя.": "The price is not decided yet. You cannot buy it in the prototype.",
+"Закрыть": "Close",
+"Друзья уже здесь. Помаши им!": "Your friends are here. Wave to them!",
+"Как тебя зовут?": "What is your name?",
+"Твоё имя": "Your name",
+"Войти": "Enter",
+"Это прототип: друзья нарисованные, настоящих звонков пока нет.": "This is a prototype: the friends are drawings and there are no real calls yet.",
+"Профиль": "Profile",
+"Открытый эфир": "Open stream",
+"Зрители": "Viewers",
+"Подписка есть": "Subscribed",
+"Подписаться": "Subscribe",
+"Твой эфир": "Your stream",
+"Закрытая": "Private",
+"Открытая": "Open",
+"Закончить": "Finish",
+"Свернуть": "Close",
+"Друзья машут, а ты решаешь, кого впустить": "Friends wave and you decide who comes in",
+"Музыка": "Music",
+"Кино": "Films",
+"Эфир": "Stream",
+"Выключить микрофон": "Turn microphone off",
+"Включить микрофон": "Turn microphone on",
+"Выключить камеру": "Turn camera off",
+"Включить камеру": "Turn camera on",
+"Выйти из комнаты": "Leave the room",
+"Вывести в эфир?": "Bring them on screen?",
+"Впустить в комнату?": "Let them in?",
+"Вывести": "Bring on",
+"Впустить": "Let in",
+"Теперь без приглашения не зайти": "Now nobody gets in without an invite",
+"Дверь открыта для друзей": "The door is open for friends",
+"Ответили мягко: «сейчас не получится»": "We said it gently: “not right now”",
+"Разговор окончен": "Chat ended",
+"Жалоба отправлена (в прототипе она никуда не уходит)": "Report sent (in the prototype it goes nowhere)",
+"Друзья уже здесь": "Your friends are here",
+"Подскажем, когда начнётся новый эфир": "We will tell you when the next stream starts",
+"Подписка отменена": "Unsubscribed",
+"Эта карта сейчас не подходит": "This card does not fit right now",
+"Карта уже взята: сыграй или пропусти ход": "You already drew a card: play it or skip",
+"Эта карта подходит, можно сыграть": "This card fits, you can play it",
+"Talkz! Все слышали": "Talkz! Everyone heard it",
+"друг": "friend",
+"Ташкент": "Tashkent",
+"Самарканд": "Samarkand",
+"Бухара": "Bukhara",
+"жёлтый": "yellow",
+"розовый": "pink",
+"голубой": "blue",
+"зелёный": "green",
+"Прототип Talkz": "Talkz prototype",
+"и собрать комнату": "and fill a room",
+"Закрыть комнату": "Close the room",
+"и подождать, пока кто-то помашет": "and wait for someone to wave",
+"комнату по настроению": "a room for your mood",
+": свидание, диско, йога": ": date night, disco, yoga",
+"Сыграть в": "Play",
+"«Зет»": "Zet",
+"Вытянуть карточку с": "Draw a card with a",
+"вопросом": "question",
+"Создать": "Create",
+"свою комнату": "your own room",
+"или открытый эфир": "or an open stream",
+"Друзья здесь нарисованные, настоящих звонков пока нет.": "The friends here are drawings and there are no real calls yet."
+};
+const P=[[/^Привет, (.+)!$/,m=>`Hi, ${en(m[1])}!`],[/^Откликнулись (\d+) из (\d+)$/,m=>`${m[1]} of ${m[2]} waved back`],[/^(\d+) друзей в сети$/,m=>m[1]+' friends online'],[/^(\d+) друзей$/,m=>m[1]+' friends'],[/^(\d+) из (\d+)$/,m=>`${m[1]} of ${m[2]}`],
+[/^В сети, (.+)$/,m=>'Online, '+en(m[1])],[/^(Идёт у всех одновременно|Пауза у всех), (\d+) мин$/,m=>(m[1][0]==='И'?'Playing for everyone':'Paused for everyone')+`, ${m[2]} min`],
+[/^(.+) кричит «Talkz!» (.+)$/,m=>`${en(m[1])} shouts “Talkz!” ${en(m[2])}`],[/^(.+) берёт карту\. (.+)$/,m=>`${en(m[1])} draws a card. ${en(m[2])}`],[/^Не подошла\. (.+)$/,m=>'No match. '+en(m[1])],[/^Ходит (.+)$/,m=>en(m[1])+' to play'],
+[/^(.+): теперь цвет (.+)$/,m=>`${en(m[1])}: the colour is now ${en(m[2])}`],[/^(.+): \+2 карты и пропуск хода$/,m=>en(m[1])+': +2 cards and a skipped turn'],[/^(.+): пропуск хода$/,m=>en(m[1])+': turn skipped'],
+[/^(.+) выигрывает$/,m=>en(m[1])+' wins'],[/^На столе (.+)$/,m=>'On the table: '+en(m[1])],[/^Сейчас (.+)$/,m=>'Colour: '+en(m[1])],[/^(жёлтый|розовый|голубой|зелёный) (.+)$/,m=>en(m[1])+' '+({'пропуск':'skip','разворот':'reverse','плюс два':'plus two'}[m[2]]||m[2])],
+[/^Отвечает (.+)$/,m=>en(m[1])+' answers'],[/^Очередь: (.+)$/,m=>'Next up: '+en(m[1])],[/^Ведёт (.+)$/,m=>'Host: '+en(m[1])],[/^Звоним: (.+)$/,m=>'Calling '+en(m[1])],[/^Машем: (.+)$/,m=>'Waving to '+en(m[1])],[/^Помахать: (.+)$/,m=>'Wave to '+en(m[1])],
+[/^(.+) машет тебе$/,m=>en(m[1])+' is waving'],[/^(.+) просит слово$/,m=>en(m[1])+' asks to speak'],[/^(.+) машет в ответ$/,m=>en(m[1])+' waves back'],[/^(.+) сейчас не может$/,m=>en(m[1])+' is busy right now'],[/^(.+) заходит в комнату$/,m=>en(m[1])+' joins the room'],[/^(.+) теперь в эфире$/,m=>en(m[1])+' is now live'],
+[/^(.+) теперь у тебя в друзьях$/,m=>en(m[1])+' is now your friend'],[/^(.+) уже здесь$/,m=>en(m[1])+' is already here'],[/^(.+) в блокировке\. .+$/,m=>en(m[1])+' is blocked. Restart the demo to undo it'],[/^(\S+), (\S+)$/,m=>en(m[1])+', '+en(m[2])]];
+const en=t=>{if(Object.hasOwn(D,t))return D[t];for(const[r,f]of P){const m=t.match(r);if(m)return f(m)}return t};
+const toEn=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.data.trim();if(/[а-яё]/i.test(t)&&!n.parentElement.closest('.raw,.me'))n.data=n.data.replace(t,()=>en(t))}
+for(const x of e.querySelectorAll('[aria-label],[placeholder]'))for(const a of['aria-label','placeholder']){const v=x.getAttribute(a);if(v)x.setAttribute(a,en(v))}};
+
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
 
@@ -162,12 +503,13 @@ bye:()=>I('<path d="M6 6l12 12M18 6L6 18"/>'),
 play:()=>I('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),pause:()=>I('<path d="M8 5v14M16 5v14" stroke-width="4"/>'),
 air:()=>I('<circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M7.500 16.500a6.300 6.300 0 0 1 0-9M16.500 7.500a6.300 6.300 0 0 1 0 9M4.500 19.500a10.600 10.600 0 0 1 0-15M19.500 4.500a10.600 10.600 0 0 1 0 15"/>'),
 room:()=>I('<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2.500 12.500a2 2 0 0 1 4 0V15h11v-2.500a2 2 0 0 1 4 0V19h-19zM5 19v2M19 19v2"/>'),
+eye:()=>I('<path d="M2 12c4-8 16-8 20 0-4 8-16 8-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',18),
 heart:()=>I('<path d="M12 20.500C2 14 3 5 8 5c2.200 0 3.400 1.500 4 2.700C12.600 6.500 13.800 5 16 5c5 0 6 9-4 15.500z" fill="currentColor"/>'),
 fire:()=>I('<path d="M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z" fill="currentColor"/>'),
 send:()=>I('<path d="M4 12h15M13 6l6 6-6 6"/>'),call:()=>I('<path d="M5 3h4l1.500 5L8 10a13 13 0 0 0 6 6l2-2.500 5 1.500v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>')};
 const logo=`<svg class="logo" viewBox="0 0 520 540" role="img" aria-label="Talkz"><g transform="translate(0 8)"><path d="M6 146H322V224L176 432H330V524H0V452L178 238H6Z" fill="#fff"/><path d="M18 148H340V224L176 434H346V526H12V460L196 238H18Z" fill="#fdd844"/><text transform="translate(128 420) rotate(-51)" font-family="Rubik,Arial" font-weight="900" font-size="84" fill="#fff" stroke="#e0b51f" stroke-width="3" paint-order="stroke" textLength="176">talk</text><path d="M376 0H508L497 346H387Z" fill="#fff"/><ellipse cx="442" cy="462" rx="69" ry="65" fill="#fff"/></g></svg>`;
 const skin=['#f3c3a0','#e0a077','#c98258','#f8d3b8'],hc=['#2a1712','#5b2f1c','#c8752d','#171326','#e9b949'],bg=['#ff7387','#4cc3ff','#fdd844','#43dba0','#ff9d52','#c79bff'],sh=['#fff','#26004f','#fdd844','#ff5c7a','#2a6fe0'];
-const F=[['Камила',1],['Тимур',1],['Лола',1],['Дина',1],['Бек',1],['Нигора',1],['Артём',1],['Малика',0],['Рустам',0],['Санжар',2],['Аня',2],['Жасур',3],['Соня',3],['Эльдар',9]].map(([n,g],i)=>({id:'f'+i,n,g,look:i}));
+const F=[['Камила',1],['Тимур',1],['Лола',1],['Дина',1],['Бек',1],['Нигора',1],['Артём',1],['Малика',0],['Рустам',0],['Санжар',2],['Аня',2],['Жасур',3],['Соня',3],['Эльдар',9],['Шеф Анвар',5],['Эмма',5],['Дерья',5],['Юлия',5]].map(([n,g],i)=>({id:'f'+i,n,g,look:g===5?i+5:i}));
 const face=(k,talk)=>{const s=skin[k%4],h=hc[(k*3+1)%5],b=bg[k%6],c=sh[(k*2+1)%5]===b?'#fff':sh[(k*2+1)%5],t=k%5;
 const hb=['<path d="M22 50C18 14 82 14 78 50L84 92H16Z"/>','','<circle cx="50" cy="13" r="12"/>','<path d="M20 46C14 12 86 12 80 46V74H20Z"/>',''][t];
 const hf=['<path d="M27 46C28 20 72 18 73 46C62 42 52 38 46 30C42 38 34 43 27 46Z"/>','<path d="M27 42C24 14 76 12 73 42L68 32C56 36 42 34 33 31Z"/>','<path d="M27 44C26 16 74 16 73 44C64 28 36 28 27 44Z"/>','<path d="M27 44V34C32 16 68 16 73 34V44Z"/>','<path d="M26 40C18 30 28 18 36 20C40 10 54 11 57 17C68 12 78 24 74 40C64 30 38 30 26 40Z"/>'][t];
@@ -178,6 +520,7 @@ const decks={
 'Знакомство':['Какая мелочь может сделать твой день?','Какую песню ты знаешь от первого до последнего слова?','Где в городе ты чувствуешь себя лучше всего?','Чему тебе хотелось бы научиться за один вечер?','Какой запах сразу возвращает тебя в детство?','Что ты готовишь лучше всего?','Какой фильм ты можешь пересматривать бесконечно?','О чём ты можешь говорить целый час без подготовки?'],
 'Поближе':['Какие слова ты помнишь до сих пор?','Когда в последний раз тебе было по-настоящему спокойно?','За что ты себя уважаешь?','Что люди чаще всего понимают о тебе неправильно?','Какой совет изменил твою жизнь?','Чего ты сейчас боишься, но всё равно делаешь?','Кому тебе давно хочется позвонить?','Что для тебя значит быть рядом?'],
 'Для двоих':['Что ты помнишь о нашем первом разговоре?','Какая моя привычка тебя смешит?','Куда поедем, как только сможем?','Когда тебе особенно не хватает меня рядом?','Какой обычный день ты хочешь прожить вместе ещё раз?','Как мне лучше поддержать тебя, когда тяжело?','Какая песня про нас?','Что мы ещё ни разу не пробовали вместе?'],
+'Дегустация':['На что похож первый глоток или кусочек?','Какой цвет у этого вкуса?','С чем это лучше всего сочетается?','Кому из друзей это точно понравится?','Что из детства напоминает этот вкус?','Поставь оценку от 1 до 10 и объясни её.','Угадай, из какой страны этот продукт.','Чего здесь не хватает?'],
 'Английский':['What made you smile today?','Which city would you like to live in, and why?','What do you usually eat for breakfast?','Tell us about your best friend in three sentences.','What would you do with one free month?','What is a word you really like?','What was your favourite game as a child?','Describe this room without naming it.'],
 'Смешные':['Какая твоя самая нелепая покупка?','Кто из компании первым потеряется в поездке?','Покажи своё лицо, когда звонит незнакомый номер.','Какое прозвище у тебя было в школе?','Кем ты точно не сможешь работать и дня?','Какое сообщение ты случайно отправляешь не туда?','Изобрази кого-нибудь из этой комнаты.','Какой закон ты введёшь первым, если станешь главным на день?']};
 const films=[['Последний трамвай','1 ч 38 мин',98],['Кот на крыше','1 ч 12 мин',72],['Озеро в июле','2 ч 05 мин',125]];
@@ -200,36 +543,47 @@ biz:{n:'Бизнес-завтрак',d:'Встреча по делу: один �
 dinner:{n:'Ужин',d:'Все за одним столом, даже если вы в разных городах',p:'#7c2f16',q:'#4f1a08',s:'<path d="M195 0v14" stroke="#2f0c02" stroke-width="4"/><path d="M155 40c0-34 80-34 80 0z" fill="#fdd844"/><path d="M155 40h80l50 56H105z" fill="#fdd84433"/>'+fl('#b5502a')+plate(195,'<path d="M160 92c0-34 70-34 70 0z" fill="#f2b04a"/><circle cx="182" cy="78" r="4" fill="#c8402a"/><circle cx="204" cy="76" r="4" fill="#c8402a"/><circle cx="194" cy="86" r="4" fill="#8a3a12"/>')+glass(86)+glass(280)+plate(330,'')},
 disco:{n:'Диско',d:'Свет, шар и общий танцпол. Есть кнопка с музыкой',p:'#27107a',q:'#14064a',s:'<g class="bl"><path d="M195 34L20 120h90z" fill="#ff5fa266"/><path d="M195 34L280 120h90z" fill="#4cc3ff66"/></g><path d="M195 34L150 120h90z" fill="#fdd84455"/><path d="M195 0v12" stroke="#fff" stroke-width="3"/><circle cx="195" cy="36" r="25" fill="#d9e4ff"/><path d="M171 28h48M170 40h50M176 51h38M195 11v50M182 14c-7 15-7 29 0 45M208 14c7 15 7 29 0 45" stroke="#7a8fd0" stroke-width="2" fill="none"/>'+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*49} 100h49v20h-49z" fill="${['#ff5fa2','#4cc3ff','#fdd844','#7a4dff'][i%4]}"/>`).join('')+'<g class="spin" fill="#0b0230"><circle cx="110" cy="62" r="8"/><path d="M103 72h15l3 16-5 24h-5l-1-18-5 18h-5l3-24zM103 72L88 58l4-4 15 14M118 74l16-8 2 5-16 10"/><circle cx="270" cy="62" r="8"/><path d="M263 72h15l3 16-5 24h-5l-1-18-5 18h-5l3-24zM263 72l-14 10-3-5 14-10M278 74l12-18 5 3-12 20"/></g>'},
 lang:{n:'Язык вместе',d:'Разговорная практика: тяните вопросы и отвечайте по-английски',p:'#046a86',q:'#00465a',s:'<path d="M36 12h120a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H76L56 86V68H36a12 12 0 0 1-12-12V24a12 12 0 0 1 12-12z" fill="#fff"/><text x="96" y="50" text-anchor="middle" font-weight="900" font-size="28" fill="#00465a">Hello!</text><path d="M234 26h120a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12h-18v18l-20-18h-82a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fdd844"/><text x="294" y="64" text-anchor="middle" font-weight="900" font-size="26" fill="#00465a">Salom!</text><path d="M150 112V92c20-8 34-4 45 4 11-8 25-12 45-4v20c-20-8-34-4-45 4-11-8-25-12-45-4z" fill="#ff8a6b"/>'},
+cook:{n:'Готовим вместе',d:'Один рецепт на всех: ведущий готовит, остальные повторяют',p:'#8a3510',q:'#5a1e04',cam:1,s:'<path d="M0 20h390v10H0z" fill="#a8501f"/><path d="M40 20V4h16v16M66 20V8h20v12M300 20V6h22v14M330 20V2h14v18" fill="#fdd844"/>'+fl('#d9783a')+'<path d="M150 86h90v10h-90z" fill="#2c0c00"/><path d="M152 52h86v28a10 10 0 0 1-10 10h-66a10 10 0 0 1-10-10z" fill="#ff4d5e"/><path d="M140 58h12M238 58h12" stroke="#ff4d5e" stroke-width="8" stroke-linecap="round"/><ellipse cx="195" cy="52" rx="43" ry="8" fill="#fff0c9"/><circle cx="180" cy="51" r="5" fill="#ff8a3d"/><circle cx="206" cy="52" r="5" fill="#43b05c"/><path d="M178 40c-6-9 6-11 0-20M196 38c-6-9 6-11 0-20M213 40c-6-9 6-11 0-20" fill="none" stroke="#ffffffaa" stroke-width="3" stroke-linecap="round"/><path d="M50 88h74v8H50z" fill="#f0c07a"/><path d="M64 88c0-18 24-18 24 0z" fill="#ff5c4a"/><path d="M92 88l24-14 4 6-16 8z" fill="#ff9d3d"/><path d="M286 90h56l22-10" stroke="#dfe6ef" stroke-width="7" fill="none" stroke-linecap="round"/>'},
+taste:{n:'Дегустация',d:'Чай, сыр, шоколад: пробуете одно и то же и сравниваете вкусы',p:'#6a2456',q:'#431036',s:fl('#a2487f')+glass(120)+glass(250)+'<path d="M160 90l54-34 22 34z" fill="#fdd844"/><path d="M160 90h76v8h-76z" fill="#e0ab22"/><circle cx="204" cy="78" r="5" fill="#c98f14"/><circle cx="190" cy="85" r="3.500" fill="#c98f14"/><path d="M40 80h50v16H40z" fill="#5a2c14"/><path d="M56 80v16M73 80v16" stroke="#7d4322" stroke-width="3"/><circle cx="318" cy="86" r="10" fill="#8e5bd6"/><circle cx="334" cy="86" r="10" fill="#7a45c4"/><circle cx="326" cy="73" r="10" fill="#a678e8"/>'},
+museum:{n:'Музеи и выставки',d:'Один идёт по залу с камерой, остальные смотрят и обсуждают',p:'#2d5d73',q:'#173a4a',cam:1,s:'<path d="M0 0h390v100H0z" fill="#d9e4e4"/>'+fl('#8a5a3a')+'<path d="M145 8h100v74H145z" fill="#e0ab22"/><path d="M152 15h86v60h-86z" fill="#1d3f8a"/><circle cx="215" cy="32" r="9" fill="#fdd844"/><path d="M152 62c20-24 40-20 52-6s24 6 34-4v23h-86z" fill="#2f8fc0"/><path d="M168 75V44l8-14 8 14v31z" fill="#10204e"/><path d="M30 20h66v52H30z" fill="#26004f"/><path d="M36 26h54v40H36z" fill="#ff7387"/><circle cx="63" cy="46" r="13" fill="#fdd844"/><path d="M296 18h58v58h-58z" fill="#26004f"/><path d="M302 24h46v46h-46z" fill="#fff"/><path d="M302 24h22v26h-22zM330 54h18v16h-18z" fill="#ff4d5e"/><path d="M324 24h6v46h-6z" fill="#26004f"/>'},
+shop:{n:'Шопинг',d:'Показывайте находки и советуйтесь: берём или нет',p:'#a32568',q:'#6d0f42',cam:1,s:fl('#e06a9f')+'<path d="M110 18h170M122 18v78M268 18v78" stroke="#fff" stroke-width="5"/><path d="M146 26l10-8 10 8 10 8-7 8-4-3v30h-26V39l-4 3-7-8z" fill="#fdd844"/><path d="M188 26h20l4 14 12 40h-52l12-40z" fill="#4cc3ff"/><path d="M230 26h20v18l4 36h-10l-4-26-4 26h-10l4-36z" fill="#3b0080"/><path d="M40 52h46v44H40z" fill="#fdd844"/><path d="M52 58V46c0-12 22-12 22 0v12" fill="none" stroke="#26004f" stroke-width="3"/><path d="M306 60h40v36h-40z" fill="#fff"/><path d="M316 66V54c0-10 20-10 20 0v12" fill="none" stroke="#a32568" stroke-width="3"/>'},
+travel:{n:'Путешествие',d:'Гуляйте по чужому городу вместе с тем, кто сейчас там',p:'#0f6fa8',q:'#084a73',cam:1,s:'<path d="M0 0h390v120H0z" fill="#8fdcff"/><circle cx="318" cy="28" r="16" fill="#fdd844"/><path d="M0 100L70 48l46 34 34-22 50 40z" fill="#5f8fd0"/><path d="M170 100V52c0-26 50-26 50 0v48z" fill="#1f8fb0"/><path d="M160 100V44h8v56zM222 100V44h8v56z" fill="#e9c27a"/><path d="M160 44l4-12 4 12zM222 44l4-12 4 12zM195 22v10" fill="#1f8fb0" stroke="#1f8fb0" stroke-width="3"/><path d="M182 100V76c0-16 26-16 26 0v24z" fill="#0a3f5c"/><path d="M260 100V62h30v38M296 100V74h40v26" fill="#e9c27a"/><path d="M0 100h390v20H0z" fill="#e8a765"/><path d="M60 26l44-8c8-1 8 6 1 8l-14 4-12 12h-6l4-10-14 3-6 6h-4l2-9z" fill="#fff"/>'},
 sport:{n:'Тренировка',d:'Один ведёт, остальные повторяют. Таймер общий',p:'#a92f19',q:'#6f1a0a',s:fl('#6f1a0a')+'<path d="M110 60h170v8H110z" fill="#e6e9f2"/><path d="M96 34h18v60H96zM276 34h18v60h-18z" fill="#fdd844"/><path d="M78 44h16v40H78zM296 44h16v40h-16z" fill="#26004f"/><path d="M28 96a18 18 0 1 1 26 0zM34 66c0-14 14-14 14 0" fill="#26004f" stroke="#26004f" stroke-width="5"/><path d="M336 52h22v44h-22z" fill="#4cc3ff"/><path d="M341 42h12v10h-12z" fill="#fff"/>'},
 yoga:{n:'Йога',d:'Спокойный свет, ведущий показывает позы, все дышат вместе',p:'#4c4fa8',q:'#30337a',s:'<circle cx="195" cy="66" r="50" fill="#ffc48a"/><path d="M0 84C60 50 110 62 160 84S290 50 390 80v40H0z" fill="#7a72c9"/>'+fl('#30337a')+'<path d="M120 100h150v9H120z" fill="#ff7387"/><circle cx="195" cy="36" r="10" fill="#26004f"/><path d="M195 50v28M195 54l-28 26M195 54l28 26M158 92c20-14 54-14 74 0" stroke="#26004f" stroke-width="11" stroke-linecap="round" fill="none"/>'}};
 const tsc=k=>`<svg viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" style="background:${T[k].q}" aria-hidden="true">${T[k].s}</svg>`;
 // Позы: [название, голова x,y, линии тела]
 const poses={sport:[['Приседания',86,52,'M86 68L96 104M86 72L136 74M96 104L138 108L126 150'],['Планка',38,92,'M54 98L112 112L168 142M58 100L60 142L80 142'],['Прыжки',100,34,'M100 50V96M100 56L66 24M100 56L134 24M100 96L72 144M100 96L128 144']],
 yoga:[['Поза дерева',100,40,'M100 56V98M100 60L84 26L100 8M100 60L116 26L100 8M100 98V150M100 98L126 110L102 124'],['Поза воина',92,40,'M92 56V100M44 64H142M92 100L60 108V150M92 100L150 150'],['Собака мордой вниз',72,112,'M44 146L100 72L150 146M58 128L44 146']]};
+const LG=['Русский','English','O‘zbekcha','Türkçe','Español'];
+const casts=[['f14','cook','Готовим плов дома','Русский',214],['f15','museum','Modern art walk','English',1320],['f16','travel','İstanbul sokakları','Türkçe',486],['f17','yoga','Утренняя йога','Русский',97]];
 const poseSvg=(k,i)=>{const p=poses[k][i];return`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${p[0]}"><path d="M-300 152H500V500H-300z" fill="${T[k].p}"/><path d="M22 150h156v7H22z" fill="#ff7387"/><path d="${p[3]}" fill="none" stroke="#fdd844" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${p[1]}" cy="${p[2]}" r="12" fill="${skin[1]}"/></svg>`};
 // Музыка для диско: простой бит прямо в браузере
 let ac,beat;const music=on=>{clearInterval(beat);if(!on){ac?.suspend().catch(()=>{});return}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});let n=0;const nt=(f,e,d,g,ty)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(e,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start();o.stop(t+d)};beat=setInterval(()=>{if(n%2===0)nt(140,45,.16,.5,'sine');else nt(6000,5000,.04,.04,'square');const b=[110,110,165,131,98,98,147,196][n%8];nt(b,b,.14,.12,'sawtooth');if(n%8===4)nt(440,660,.2,.05,'triangle');n++},240)}catch(e){}};
 
 // Состояние: обычный JSON, чтобы демо не сбрасывалось
-const fresh=()=>({name:'',v:'hello',tab:'fr',w:{},added:[],gone:{},bl:{},room:null,q:[],sheet:null,city:true,knock:null,toast:null,all:0,talk:null,k:0});
-let S=fresh();
+const saved=()=>{try{return localStorage.getItem('talkz-lang')||'ru'}catch(e){return'ru'}};
+const fresh=()=>({name:'',v:'hello',tab:'fr',w:{},added:[],gone:{},bl:{},room:null,q:[],sheet:null,city:true,knock:null,toast:null,all:0,talk:null,k:0,lang:S?.lang||saved(),my:[],fol:{},cre:false,sub:0,fl:null});
+var S;S=fresh();
 const all=()=>[...F,...S.added].filter(f=>!S.bl[f.id]),by=id=>[...F,...S.added].find(f=>f.id===id);
 const later=(ms,k,a)=>S.q.push({at:Date.now()+ms,k,a});
 const toast=t=>{S.toast=t;S.q=S.q.filter(x=>x.k!=='hush');later(2800,'hush')};
 const inRoom=id=>!!S.room&&S.room.m.includes(id);
 const lim=()=>T[S.room?.th]?.two?1:7;
-const enter=(ids,locked,th)=>{S.room={th,m:[...new Set(ids)].filter(i=>!S.bl[i]).slice(0,T[th]?.two?1:7),locked,act:null,mic:true,cam:true};S.v='room';S.sheet=null;S.knock=null;S.w={};S.all=0;S.q=S.q.filter(x=>x.k==='hush');later(6500,'visit');later(900,'talk')};
-const join=id=>{if(!S.room||inRoom(id))return;if(S.room.m.length>=lim())return toast(lim()===1?'Эта комната только для двоих':'В комнате уже 8 человек. В Премиуме будет до 15');S.room.m.push(id);delete S.w[id];toast(by(id).n+' заходит в комнату')};
+const enter=(ids,locked,th)=>{S.room={th,m:[...new Set(ids)].filter(i=>!S.bl[i]).slice(0,T[th]?.two?1:7),locked,act:null,mic:true,cam:true};S.v='room';S.toast=null;S.sheet=null;S.knock=null;S.w={};S.all=0;S.q=S.q.filter(x=>x.k==='hush');later(6500,'visit');later(900,'talk')};
+const join=id=>{if(!S.room||inRoom(id))return;if(S.room.m.length>=lim())return toast(lim()===1?'Эта комната только для двоих':'В комнате уже 8 человек. В Премиуме будет до 15');S.room.m.push(id);delete S.w[id];toast(by(id).n+' '+(S.room.pub?'теперь в эфире':'заходит в комнату'))};
 
 const wave=id=>{if(S.w[id])return;S.w[id]='sent';later(1100+Math.random()*2600,'reply',id)};
 const ev={
 hush(){S.toast=null},
 reply(id){const f=by(id);if(!f||S.w[id]!=='sent')return;const yes=f.g===1;S.w[id]=yes?'back':'no';if(yes&&S.room){S.room.locked?later(400,'letin',id):join(id)}else if(!S.all)toast(yes?f.n+' машет в ответ':f.n+' сейчас не может')},
 letin(id){join(id)},
-visit(){const r=S.room;if(!r)return;later(11000,'visit');if(S.knock||S.sheet||r.m.length>=Math.min(5,lim()))return;const f=all().find(f=>(f.g<=1)&&!inRoom(f.id)&&!S.gone[f.id]&&!S.w[f.id]);if(!f)return;if(r.locked)S.knock=f.id;else join(f.id)},
+visit(){const r=S.room;if(!r||r.host)return;later(11000,'visit');if(S.knock||S.sheet||r.m.length>=Math.min(5,lim()))return;const f=all().find(f=>(f.g<=1)&&!inRoom(f.id)&&!S.gone[f.id]&&!S.w[f.id]);if(!f)return;if(r.locked||r.pub)S.knock=f.id;else join(f.id)},
 talk(){if(!S.room)return;S.talk=pick(['me',...S.room.m]);later(2200,'talk')},
 bot(){botMove()},
 film(){const a=S.room?.act;if(a?.k==='film'&&a.i!=null&&S.room.m.length){a.log.push([pick(S.room.m),chat[a.n++%chat.length]]);if(a.n<9)later(6500,'film')}},
+view(){const r=S.room;if(!r?.pub)return;const mine=!r.host;r.n+=mine?1+(Math.random()*4|0):(Math.random()*7|0)-2;if(mine&&Math.random()<.4)S.sub++;later(1600,'view')},
+stage(){const r=S.room;if(r?.host&&r.up===1){r.up=2;toast('Ты в эфире, тебя видят все')}},
+creator(){S.cre=true;toast('Теперь у тебя статус «Креатор», бесплатно')},
 live(){const a=S.room?.act;if(a?.k==='live'){a.r[Math.random()*3|0]++;later(1900,'live')}},
 enterLocked(){if(S.sheet?.k==='wait'){enter(['f11','f12'],true);toast('Жасур и Соня открывают дверь')}},
 answer(id){if(S.sheet?.k==='call'){enter([id],true);toast('Вы на связи')}},
@@ -264,7 +618,7 @@ const cardIn=c=>`<small>${sym[c.c]}</small><span>${vn[c.v]||c.v}</span>`,cl=c=>`
 const cardName=c=>c.c===4?'Z, любой цвет':cn[c.c]+' '+({s:'пропуск',r:'разворот',d:'плюс два'}[c.v]||c.v);
 
 const newQ=d=>{S.room.act={k:'q',d,o:shuf(decks[d].map((_,i)=>i)),n:0,up:false}};
-const startAct=k=>{if(!S.room)enter(['f0','f1'],false);S.sheet=null;if(k==='zet')newZet();if(k==='q')newQ({date:'Для двоих',lang:'Английский'}[S.room.th]||'Знакомство');if(k==='live')S.sheet={k:'host'};if(k==='film')S.room.act={k:'film',i:null,on:true,p:0,n:0,log:[]}};
+const startAct=k=>{if(!S.room)enter(['f0','f1'],false);S.sheet=null;if(k==='zet')newZet();if(k==='q')newQ({date:'Для двоих',lang:'Английский',taste:'Дегустация'}[S.room.th]||'Знакомство');if(k==='live')S.sheet={k:'host'};if(k==='film')S.room.act={k:'film',i:null,on:true,p:0,n:0,log:[]}};
 
 // Экраны
 const av=f=>`<span class="av">${face(f.look)}</span>`;
@@ -280,18 +634,28 @@ ${[[['f9','f10'],0],[['f11','f12'],1]].map(([m,l])=>`<div class="live row"><div 
 ${all().filter(f=>f.g<=1||f.g===9||f.wait).map(f=>`<div class="fr row ${f.g===9?'gray':''}"><button data-a="friend:${f.id}">${av(f)}<span><h3>${esc(f.n)}</h3><span class="soft">${stat(f)}</span></span></button>${wbtn(f)}</div>`).join('')}`};
 const pic=(c,t)=>`<span class="pic"><svg viewBox="0 0 58 58" aria-hidden="true"><rect x="6" y="8" width="30" height="42" rx="7" fill="#fff" transform="rotate(-12 21 29)"/><rect x="20" y="7" width="32" height="45" rx="7" fill="${c}" stroke="#fff" stroke-width="3" transform="rotate(8 36 29)"/><text x="36" y="39" text-anchor="middle" font-size="25" font-weight="900" fill="#26004f">${t}</text></svg></span>`;
 const games=()=>`<button class="gm hot" data-a="act:zet">${pic('#ff7387','Z')}<span><h3>Зет</h3><span class="soft">Карты: цвет к цвету, значок к значку. Осталась одна? Кричи «Talkz!»</span></span></button>
-<button class="gm" data-a="act:q">${pic('#fdd844','?')}<span><h3>Вопросы</h3><span class="soft">Тяните карточки и отвечайте по кругу. 5 колод</span></span></button>
+<button class="gm" data-a="act:q">${pic('#fdd844','?')}<span><h3>Вопросы</h3><span class="soft">Тяните карточки и отвечайте по кругу. 6 колод</span></span></button>
 <div class="sec"><h2>Появятся позже</h2></div>
 ${[['Бильярд','#43dba0','8'],['Прыг-птичка','#4cc3ff','^'],['Догонялки','#ff9d52','»']].map(g=>`<div class="gm wait">${pic(g[1],g[2])}<span><h3>${g[0]}</h3><span class="soft">Пока только идея</span></span></div>`).join('')}
 <button class="btn full" style="margin-top:14px" data-a="sheet:prem">Сколько игр будет в Премиуме</button>`;
-const rooms=()=>`<p class="soft">Выбери настроение, позови друзей и реши, открытая это комната или закрытая.</p>${Object.keys(T).map(k=>`<button class="rm" style="background:${T[k].p}" data-a="theme:${k}">${tsc(k)}<span><h2>${T[k].n}</h2><span class="soft">${T[k].d}</span></span></button>`).join('')}`;
-const meTab=()=>`<div class="row" style="padding:4px 0 14px"><span class="av" style="width:84px;height:84px;border-radius:28px">${face(14)}</span><div><h2>${esc(S.name)}</h2><p class="soft">${all().filter(f=>!f.wait).length} друзей</p></div></div>
+const eye=n=>`<span style="white-space:nowrap">${ic.eye()}</span>${n}`;
+const rooms=()=>`<button class="btn y full" data-a="create">${ic.plus()}Создать свою комнату</button>
+${S.my.length?`<div class="sec"><h2>Мои комнаты</h2></div>${S.my.map((r,i)=>`<div class="live row" style="margin:8px 0"><div class="grow"><h3 class="raw">${esc(r.n)}</h3><p class="soft"><span>${r.t?T[r.t].n:'Без темы'}</span>, <span>${r.g}</span></p></div><button class="btn sm y" data-a="reopen:${i}">Открыть</button></div>`).join('')}`:''}
+<div class="sec"><h2>Открытые эфиры</h2></div>
+<div class="chips" style="margin:0 -16px 10px;padding-inline:16px">${[null,'Русский','English','Türkçe'].map(l=>`<button class="btn sm ${S.fl===l?'y':''}" data-a="flt:${l||''}">${l||'Все языки'}</button>`).join('')}</div>
+<div class="casts">${casts.map((c,i)=>[c,i]).filter(([c])=>(!S.fl||c[3]===S.fl)&&!S.bl[c[0]]).map(([c,i])=>`<button class="cast" data-a="watch:${i}">${tsc(c[1])}<span class="tag2" style="padding:3px 9px">${ic.eye()}${c[4]}</span><span>${av(by(c[0]))}<span><h3 class="raw">${c[2]}</h3><span class="soft"><span>${by(c[0]).n}</span>, <span>${c[3]}</span></span></span></span></button>`).join('')}</div>
+<div class="sec"><h2>Комнаты по настроению</h2></div>
+${Object.keys(T).map(k=>`<button class="rm" style="background:${T[k].p}" data-a="theme:${k}">${tsc(k)}<span><h2>${T[k].n}</h2><span class="soft">${T[k].d}</span></span></button>`).join('')}`;
+const langs=()=>`<div class="seg l2">${[['ru','Русский'],['en','English']].map(l=>`<button class="${S.lang===l[0]?'on':''}" data-a="lang:${l[0]}" aria-pressed="${S.lang===l[0]}">${l[1]}</button>`).join('')}</div>`;
+const meTab=()=>`<div class="row" style="padding:4px 0 14px"><span class="av" style="width:84px;height:84px;border-radius:28px">${face(14)}</span><div><h2>${esc(S.name)}</h2><p class="soft">${all().filter(f=>!f.wait&&f.g!==5).length} друзей</p>${S.cre?'<span class="badge">Креатор</span>':''}</div></div>
+<div class="live" style="margin-top:0;display:grid;gap:10px">${S.cre?`<h2>Твой канал</h2><div class="row"><span style="font-size:34px;font-weight:900;color:var(--y)">${S.sub}</span><span>Подписчики. Их может быть сколько угодно</span></div>`:'<h2>Стань креатором</h2><p>Запусти открытый эфир, и статус включится сам. Это бесплатно, число зрителей и подписчиков не ограничено.</p>'}<button class="btn y" data-a="golive">${ic.air()}Запустить открытый эфир</button><p class="soft">Позже: если эфиры попадают в Премиум, креатор получает долю. Условия ещё не придуманы.</p></div>
+<div class="sec" style="margin-top:6px"><h2>Язык приложения</h2></div>${langs()}<p class="soft" style="margin-top:8px">Другие языки добавим позже.</p>
 <button class="opt" data-a="city" role="switch" aria-checked="${S.city}"><span class="grow"><h3>Показывать мой город</h3><span class="soft">Друзья видят только город, без точного адреса</span></span><span class="sw ${S.city?'on':''}"></span></button>
 <button class="gm hot" data-a="sheet:prem">${pic('#fff','+')}<span><h3>Talkz Премиум</h3><span class="soft">Больше людей, игр и времени</span></span></button>
 <button class="btn full" style="margin-top:14px" data-a="reset">Начать демо сначала</button>
 <p class="soft" style="margin-top:16px">Это прототип. Друзья, комнаты и фильмы вымышленные, камера и микрофон не включаются.</p>`;
 
-const tiles=r=>{const g=G(),ids=g?[...g.o,...r.m.filter(i=>!g.o.includes(i))]:['me',...r.m];return ids.map(id=>{const t=g&&!g.win?g.o[g.t]===id:S.talk===id&&(id!=='me'||r.mic);
+const tiles=r=>{const g=G(),ids=g?[...g.o,...r.m.filter(i=>!g.o.includes(i))]:[...(r.host&&r.up!==2?[]:['me']),...r.m];return ids.map(id=>{const t=g&&!g.win?g.o[g.t]===id:S.talk===id&&(id!=='me'||r.mic);
 return `<div class="tile ${t?'talk':''}">${id==='me'?(r.cam?face(14,t&&!g):`<div class="camoff">${esc(S.name[0]||'Я')}</div>`):face(by(id).look,t&&!g)}${g&&g.h[id]?`<span class="cnt">${g.h[id].length}</span>`:''}<span class="nm">${id==='me'?'Ты':esc(by(id).n)}</span></div>`}).join('')};
 const act=r=>{const a=r.act;if(!a)return'';
 if(a.k==='zet'){const my=a.o[a.t]==='me'&&!a.win,t=top_(a);
@@ -303,8 +667,8 @@ if(a.k==='q'){const ids=['me',...r.m],id=ids[a.n%ids.length],q=decks[a.d][a.o[a.
 return`<div class="decks">${Object.keys(decks).map(d=>`<button class="btn sm ${d===a.d?'y':''}" data-a="deck:${d}">${d}</button>`).join('')}</div>
 ${a.up?`<div class="q"><div class="who"><span class="av">${face(id==='me'?20:by(id).look)}</span>${id==='me'?'Отвечаешь ты':'Отвечает '+esc(by(id).n)}</div><p>${q}</p><span style="color:#6a4a96">${a.d}</span></div><div class="two" style="padding:12px 26px 6px"><button class="btn" data-a="qskip">Другой вопрос</button><button class="btn y" data-a="qnext">Дальше</button></div>`
 :`<button class="q shut" data-a="qup"><span style="font-size:120px;font-weight:900;line-height:1">?</span><h2>${id==='me'?'Твоя очередь':'Очередь: '+esc(by(id).n)}</h2><span>Нажми, чтобы вытянуть карточку</span></button><div style="height:14px"></div>`}`}
-if(a.k==='live'){const me=a.h==='me',ps=poses[r.th];return`<div class="air">${ps?poseSvg(r.th,a.p):face(me?14:by(a.h).look,true)}<span class="tag">${me?'Ты в эфире':'Ведёт '+esc(by(a.h).n)}</span><div class="pose">${ps?`<h2 class="grow">${ps[a.p][0]}</h2>`:`<span class="grow">${me?'Все в комнате видят тебя крупно':'Все смотрят один эфир'}</span>`}<span id="lt" ${ps?'':'hidden'}></span></div></div>
-<div class="rea">${[['heart','Сердце'],['fire','Звезда'],['hand','Помахать']].map((x,i)=>`<button class="btn sm" data-a="react:${i}" aria-label="${x[1]}">${ic[x[0]]()}<span id="lr${i}"></span></button>`).join('')}<button class="btn sm y" data-a="sheet:host">Передать</button></div>`}
+if(a.k==='live'){const me=a.h==='me',ps=poses[r.th],t=T[r.th],h=me?14:by(a.h).look,cam=t?.cam;return`<div class="air" ${cam?`style="background:${t.q}"`:''}>${ps?poseSvg(r.th,a.p):cam?`<svg viewBox="0 0 390 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t.s}</svg><span class="av small">${face(h,true)}</span>`:face(h,true)}<span class="tag">${me?'Ты в эфире':'Ведёт '+esc(by(a.h).n)}</span><div class="pose">${ps?`<h2 class="grow">${ps[a.p][0]}</h2>`:`<span class="grow">${r.pub?(me?'Эфир открыт: зайти может любой':'Можно смотреть или попросить слово'):me?'Все в комнате видят тебя крупно':'Все смотрят один эфир'}</span>`}<span id="lt" ${ps?'':'hidden'}></span></div></div>
+<div class="rea">${[['heart','Сердце'],['fire','Звезда'],['hand','Помахать']].map((x,i)=>`<button class="btn sm" data-a="react:${i}" aria-label="${x[1]}">${ic[x[0]]()}<span id="lr${i}"></span></button>`).join('')}${r.host?`<button class="btn sm ${r.up?'':'y'}" data-a="ask" ${r.up?'disabled':''}>${r.up===2?'Ты в эфире':r.up?'Ждём ответа':'Попросить слово'}</button>`:r.pub?'<button class="btn sm y" data-a="sheet:invite">Позвать</button>':'<button class="btn sm y" data-a="sheet:host">Передать</button>'}</div>`}
 if(a.i==null)return`<div class="body"><h2>Что смотрим?</h2>${films.map((f,i)=>`<button class="gm" data-a="film:${i}"><span style="width:112px;border-radius:14px;overflow:hidden;flex:none">${scene(i)}</span><span><h3>${f[0]}</h3><span class="soft">${f[1]}</span></span></button>`).join('')}<div class="gm wait"><span><h3>Канал Talkz</h3><span class="soft">Идея: подборка видео партнёров с YouTube и Rutube, которую можно включить всей комнате</span></span></div><div class="gm wait"><span><h3>Свой онлайн-кинотеатр</h3><span class="soft">Идея: каждый входит под своей подпиской, а Talkz включает фильм у всех одновременно. Ещё обдумываем</span></span></div><p class="soft" style="margin-top:14px">Фильмы вымышленные. Бесплатно можно смотреть до 2 часов подряд, в Премиуме без ограничений.</p></div>`;
 return`<div class="film ${a.on?'go':''}">${scene(a.i)}<div class="pl"><button class="ib" data-a="pp" aria-label="${a.on?'Пауза для всех':'Включить для всех'}">${a.on?ic.pause():ic.play()}</button><div class="grow" id="fbar"></div></div></div><div id="log" aria-live="polite"></div><form class="say" data-f="chat"><input type="text" id="msg" maxlength="120" placeholder="Написать всем" aria-label="Сообщение" autocomplete="off"><button class="ib" style="background:var(--y);color:var(--ink)" aria-label="Отправить">${ic.send()}</button></form>`};
 
@@ -314,29 +678,34 @@ if(s.k==='call'||s.k==='wait')h=`<div style="display:grid;justify-items:center;g
 if(s.k==='add')h=`<h1>Добавить друга</h1><form data-f="add" style="display:grid;gap:12px"><input type="text" id="nick" maxlength="18" placeholder="Имя или ник" aria-label="Имя или ник" autocomplete="off"><button class="btn y">Отправить заявку</button></form>`;
 if(s.k==='invite'){const l=all().filter(f=>f.g<=1&&!inRoom(f.id));h=`<h1>Позвать в комнату</h1>${l.map(f=>`<div class="row"><span class="av">${face(f.look)}</span><h3 class="grow">${esc(f.n)}</h3>${S.w[f.id]==='back'?'<span class="soft">Заходит</span>':wbtn(f)}</div>`).join('')||'<p>Все, кто в сети, уже здесь.</p>'}`}
 if(s.k==='host')h=`<h1>Кто ведёт эфир?</h1><p class="soft">Один показывает, остальные смотрят. Передать эфир можно в любой момент.</p>${['me',...S.room.m].map(i=>`<div class="row"><span class="av">${face(i==='me'?14:by(i).look)}</span><h3 class="grow">${i==='me'?'Ты':esc(by(i).n)}</h3><button class="btn sm ${i==='me'?'y':''}" data-a="host:${i}">Выбрать</button></div>`).join('')}`;
-if(s.k==='theme'){const t=T[s.t];h=`<div style="border-radius:22px;overflow:hidden">${tsc(s.t)}</div><h1>${t.n}</h1><p>${t.d}</p><button class="opt" style="padding:4px 0" data-a="tlock" role="switch" aria-checked="${!!s.l}"><span class="grow"><h3>Закрытая комната</h3><span class="soft">${s.l?'Войти можно, только если впустишь':'Друзья заходят сами'}</span></span><span class="sw ${s.l?'on':''}"></span></button><button class="btn y full" data-a="tgo">Открыть комнату</button>`}
+if(s.k==='make'){const t=T[s.t];h=`${t?`<div style="border-radius:22px;overflow:hidden">${tsc(s.t)}</div>`:''}<h1>${s.pick?'Своя комната':t.n}</h1>${s.pick?'':`<p>${t.d}</p>`}
+${s.pick?`<label for="rn"><h3>Название</h3></label><input type="text" id="rn" maxlength="28" placeholder="Например, наша компания" autocomplete="off"><h3>Тема</h3><div class="chips">${[null,...Object.keys(T).filter(k=>!T[k].two)].map(k=>`<button class="btn sm ${s.t===k?'y':''}" data-a="mk:t:${k||''}">${k?T[k].n:'Без темы'}</button>`).join('')}</div>`:''}
+<h3>Язык комнаты</h3><div class="chips">${LG.map(l=>`<button class="btn sm ${s.g===l?'y':''}" data-a="mk:g:${l}">${l}</button>`).join('')}</div>
+${t?.two?'<p class="soft">Комната закрытая и только для двоих. Позвать можно лишь того, кто уже в друзьях.</p>':`<h3>Кто может войти</h3><div class="seg">${[['l','Кого впущу'],['f','Друзья'],['a','Все']].map(x=>`<button class="${s.a===x[0]?'on':''}" data-a="mk:a:${x[0]}" aria-pressed="${s.a===x[0]}">${x[1]}</button>`).join('')}</div><p class="soft">${{l:'Друг машет, а ты решаешь, впустить или нет.',f:'Друзья заходят сами.',a:'Открытый эфир: смотреть может любой, в кадр попадает только тот, кого ты выберешь.'}[s.a]}</p>`}
+<button class="btn y full" data-a="tgo">${s.a==='a'?'Начать эфир':'Открыть комнату'}</button>`}
 if(s.k==='color')h=`<h1>Выбери цвет</h1><div class="cols">${cn.map((n,i)=>`<button class="k${i}" data-a="col:${i}" aria-label="${n}">${sym[i]}</button>`).join('')}</div>`;
 if(s.k==='prem')h=`<h1>Talkz Премиум</h1><div class="cmp"><b></b><b>Бесплатно</b><b class="pr">Премиум</b>${[['Людей в комнате','8','15'],['Игры','3','10'],['Время игры','с лимитом','без лимита'],['Кино вместе','2 часа','без лимита']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span><span class="pr">${r[2]}</span>`).join('')}</div><p class="soft">Цену ещё нужно придумать. Купить в прототипе нельзя.</p>`;
-return`<div class="veil" data-a="${s.k==='color'?'':'close'}"></div><div class="sh" role="dialog" aria-modal="true">${h}${['friend','add','invite','prem','host','theme'].includes(s.k)?'<button class="btn full" data-a="close">Закрыть</button>':''}</div>`};
+return`<div class="veil" data-a="${s.k==='color'?'':'close'}"></div><div class="sh" role="dialog" aria-modal="true">${h}${['friend','add','invite','prem','host','make'].includes(s.k)?'<button class="btn full" data-a="close">Закрыть</button>':''}</div>`};
 
-const frame={hello:()=>`<div class="hello">${logo}<form data-f="hello"><h1>Друзья уже здесь. Помаши им!</h1><input type="text" id="name" maxlength="18" placeholder="Как тебя зовут?" aria-label="Твоё имя" autocomplete="off"><button class="btn y full">Войти</button><p class="soft">Это прототип: друзья нарисованные, настоящих звонков пока нет.</p></form></div>`,
+const frame={hello:()=>`<div class="hello">${langs()}${logo}<form data-f="hello"><h1>Друзья уже здесь. Помаши им!</h1><input type="text" id="name" maxlength="18" placeholder="Как тебя зовут?" aria-label="Твоё имя" autocomplete="off"><button class="btn y full">Войти</button><p class="soft">Это прототип: друзья нарисованные, настоящих звонков пока нет.</p></form></div>`,
 main:()=>'<div id="m-head"></div><div class="body" id="m-body"></div><div id="m-nav"></div>',
 room:()=>'<div id="r-head"></div><div id="r-tiles"></div><div id="r-act"></div><div id="r-scene"></div><div id="r-dock"></div>'};
 let lastTab;
+let sideRu='';const side=()=>put('side',sideRu);
 const render=()=>{const th=S.v==='room'&&T[S.room.th],ps=$('phone').style;ps.setProperty('--p',th?th.p:'#5c00b8');ps.setProperty('--deep',th?th.q:'#3b0080');if(beat&&!S.room?.mu){music(false);beat=0}
 put('scr',frame[S.v]());
 if(S.v==='main'){put('m-head',S.tab==='fr'?head('Привет, '+esc(S.name)+'!',`<button class="ib" data-a="sheet:add" aria-label="Добавить друга">${ic.plus()}</button>`):head({gm:'Игры',rm:'Комнаты',me:'Профиль'}[S.tab]));put('m-body',{fr:home,rm:rooms,gm:games,me:meTab}[S.tab]());put('m-nav',nav());if(lastTab!==S.tab){$('m-body').scrollTop=0;lastTab=S.tab}}
 if(S.v==='room'){const r=S.room,a=r.act,n=r.m.length+1;
-put('r-head',`<div class="row"><button class="lock ${r.locked?'c':''}" data-a="lock" aria-pressed="${r.locked}">${r.locked?ic.lock():ic.open()}${r.locked?'Закрытая':'Открытая'}</button><span class="soft grow">${n} из ${lim()+1}</span>${a?`<button class="btn sm" data-a="stop">${a.k==='zet'?'Закончить':'Свернуть'}</button>`:''}</div>${a?'':`${r.th?`<h2 style="margin-top:10px">${T[r.th].n}</h2>`:''}<p class="soft" style="margin-top:6px">${r.locked?'Друзья машут, а ты решаешь, кого впустить':'Друзья заходят сами'}</p>`}`);
+if(r.pub)put('r-head',`<div class="row"><span class="tag2">Открытый эфир</span><span class="row grow" style="gap:5px" aria-label="Зрители">${ic.eye()}<b id="vw"></b></span>${r.host?`<button class="btn sm ${S.fol[r.host]?'':'y'}" data-a="follow:${r.host}">${S.fol[r.host]?'Подписка есть':'Подписаться'}</button>`:S.cre?'<span class="badge">Креатор</span>':''}</div><h2 style="margin-top:8px" class="raw">${esc(r.nm)}</h2><p class="soft"><span>${r.host?by(r.host).n:'Твой эфир'}</span>, <span>${r.g}</span></p>`),put('vw',String(r.n));else put('r-head',`<div class="row"><button class="lock ${r.locked?'c':''}" data-a="lock" aria-pressed="${r.locked}">${r.locked?ic.lock():ic.open()}${r.locked?'Закрытая':'Открытая'}</button><span class="soft grow">${n} из ${lim()+1}</span>${a?`<button class="btn sm" data-a="stop">${a.k==='zet'?'Закончить':'Свернуть'}</button>`:''}</div>${a?'':`${r.th?`<h2 style="margin-top:10px" class="${r.nm?'raw':''}">${r.nm?esc(r.nm):T[r.th].n}</h2>`:r.nm?`<h2 style="margin-top:10px" class="raw">${esc(r.nm)}</h2>`:''}<p class="soft" style="margin-top:6px">${r.locked?'Друзья машут, а ты решаешь, кого впустить':'Друзья заходят сами'}</p>${r.g?`<p class="soft"><span>Язык комнаты:</span> <span>${r.g}</span></p>`:''}`}`);
 $('r-tiles').className=a?'strip':'big '+(n<=2?'c1':'c2');put('r-tiles',tiles(r));
 const sc=document.querySelector('.hand2')?.scrollLeft||0;put('r-act',act(r));const hn=document.querySelector('.hand2');if(hn)hn.scrollLeft=sc;
 if(a?.k==='film'&&a.i!=null){const m=a.p|0;put('fbar',`<div class="bar"><i style="width:${100*a.p/films[a.i][2]}%"></i></div><span class="soft">${a.on?'Идёт у всех одновременно':'Пауза у всех'}, ${m} мин</span>`);const L=$('log'),h=a.log.map(([i,t])=>`<p class="${i==='me'?'me':''}">${i==='me'?'':'<b>'+esc(by(i).n)+'</b> '}${esc(t)}</p>`).join('');if(L._h!==h){put('log',h);L.scrollTop=1e6}}
 const sc2=r.th&&!a;$('r-scene').className=r.mu?'lit':'';put('r-scene',sc2?tsc(r.th)+(r.th==='disco'?`<button class="btn sm y" data-a="music">${r.mu?ic.pause():ic.play()}Музыка</button>`:''):'');
 if(a?.k==='live'){put('lt','0:'+String(Math.max(0,Math.ceil(a.t))).padStart(2,'0'));a.r.forEach((x,i)=>put('lr'+i,String(x)))}
-put('r-dock',`${a?'':`<div class="dock">${[['act:zet','Зет',ic.game()],['act:q','Вопросы',ic.q()],['act:film','Кино',ic.film()],['act:live','Эфир',ic.air()],['sheet:invite','Позвать',ic.plus()]].map(b=>`<button data-a="${b[0]}">${b[2]}${b[1]}</button>`).join('')}</div>`}<div class="ctl"><button class="ib ${r.mic?'':'no'}" data-a="mic" aria-label="${r.mic?'Выключить':'Включить'} микрофон">${ic.mic(r.mic)}</button><button class="ib ${r.cam?'':'no'}" data-a="cam" aria-label="${r.cam?'Выключить':'Включить'} камеру">${ic.cam(r.cam)}</button><button class="ib bye" data-a="leave" aria-label="Выйти из комнаты">${ic.bye()}</button></div>`)}
-const k=S.knock&&by(S.knock);put('knock',k?`<div class="kn"><div class="row"><span class="av">${face(k.look)}</span><div class="grow"><h2>${esc(k.n)} машет тебе</h2><p>Впустить в комнату?</p></div><span class="hand">${ic.hand(40)}</span></div><div class="two"><button class="btn" data-a="deny">Не сейчас</button><button class="btn y" data-a="allow">Впустить</button></div></div>`:'');
+put('r-dock',`${a?'':`<div class="dock">${[['act:zet','Зет',ic.game()],['act:q','Вопросы',ic.q()],['act:film','Кино',ic.film()],['act:live','Эфир',ic.air()],['sheet:invite','Позвать',ic.plus()]].map(b=>`<button data-a="${b[0]}">${b[2]}${b[1]}</button>`).join('')}</div>`}<div class="ctl">${r.host&&r.up!==2?'':`<button class="ib ${r.mic?'':'no'}" data-a="mic" aria-label="${r.mic?'Выключить':'Включить'} микрофон">${ic.mic(r.mic)}</button><button class="ib ${r.cam?'':'no'}" data-a="cam" aria-label="${r.cam?'Выключить':'Включить'} камеру">${ic.cam(r.cam)}</button>`}<button class="ib bye" data-a="leave" aria-label="Выйти из комнаты">${ic.bye()}</button></div>`)}
+const k=S.knock&&by(S.knock);put('knock',k?`<div class="kn"><div class="row"><span class="av">${face(k.look)}</span><div class="grow"><h2>${esc(k.n)} ${S.room?.pub?'просит слово':'машет тебе'}</h2><p>${S.room?.pub?'Вывести в эфир?':'Впустить в комнату?'}</p></div><span class="hand">${ic.hand(40)}</span></div><div class="two"><button class="btn" data-a="deny">Не сейчас</button><button class="btn y" data-a="allow">${S.room?.pub?'Вывести':'Впустить'}</button></div></div>`:'');
 put('toast',S.toast?`<div>${esc(S.toast)}</div>`:'');
-put('sheet',sheet())};
+put('sheet',sheet());const rn=$('rn');if(rn&&rn.value!==(S.sheet.n||''))rn.value=S.sheet.n||'';side()};
 
 const A={
 tab(k){S.tab=k},sheet(k){S.sheet={k}},close(){S.sheet=null},friend(id){S.sheet={k:'friend',id}},
@@ -349,9 +718,19 @@ city(){S.city=!S.city},reset(){S=fresh()},
 lock(){const r=S.room;r.locked=!r.locked;S.q=S.q.filter(x=>x.k!=='visit');later(3500,'visit');if(!r.locked&&S.knock){const k=S.knock;S.knock=null;join(k)}toast(r.locked?'Теперь без приглашения не зайти':'Дверь открыта для друзей')},
 allow(){const k=S.knock;S.knock=null;join(k)},deny(){S.gone[S.knock]=1;S.knock=null;toast('Ответили мягко: «сейчас не получится»')},
 mic(){S.room.mic=!S.room.mic},cam(){S.room.cam=!S.room.cam},stop(){S.room.act=null;S.q=S.q.filter(x=>x.k!=='bot'&&x.k!=='film'&&x.k!=='live')},
-leave(){S.room=null;S.v='main';S.tab='fr';S.knock=null;S.sheet=null;S.w={};S.gone={};S.q=[];toast('Разговор окончен')},
+leave(){if(S.room.th||S.room.pub)S.tab='rm';else S.tab='fr';S.room=null;S.v='main';S.knock=null;S.sheet=null;S.w={};S.gone={};S.q=[];toast('Разговор окончен')},
 report(id){S.sheet=null;toast('Жалоба отправлена (в прототипе она никуда не уходит)')},block(id){S.sheet=null;S.bl[id]=1;delete S.w[id];toast(by(id).n+' в блокировке. Вернуть можно, начав демо сначала')},
-act:startAct,theme(t){S.sheet={k:'theme',t,l:!!T[t].lock}},tlock(){S.sheet.l=!S.sheet.l},tgo(){const{t,l}=S.sheet;enter(all().filter(f=>f.g===1).slice(0,T[t].two?1:3).map(f=>f.id),l,t);if(t==='film')startAct('film');if(poses[t]){A.host(S.room.m[0]||'me')}else if(S.room.m.length) toast(T[t].two?by(S.room.m[0]).n+' уже здесь':'Друзья уже здесь')},
+act:startAct,theme(t){S.sheet={k:'make',t,g:S.lang==='en'?'English':'Русский',a:T[t].lock?'l':'f'}},
+create(){S.sheet={k:'make',pick:1,t:null,g:S.lang==='en'?'English':'Русский',a:'f',n:''}},golive(){A.create();S.sheet.a='a'},
+mk(x){const i=x.indexOf(':');S.sheet[x.slice(0,i)]=x.slice(i+1)||null},
+tgo(){const s=S.sheet;let n=(s.n||'').trim();if(s.pick){n=n||tr(s.t?T[s.t].n:'Своя комната');S.my=S.my.filter(r=>r.n!==n);S.my.push({n,t:s.t,g:s.g,a:s.a})}A.launch({n,t:s.t,g:s.g,a:s.a})},
+reopen(i){A.launch(S.my[i])},
+launch(o){const t=o.t,x=T[t],pub=o.a==='a',ms=pub?[]:all().filter(f=>f.g===1).slice(0,x?.two?1:3).map(f=>f.id);enter(ms,o.a==='l',t||undefined);const r=S.room;r.nm=o.n||(pub?tr(x.n):'');r.g=o.g;
+if(pub){r.pub=true;r.n=0;A.host('me');later(700,'view');if(!S.cre)later(2600,'creator');return}
+if(t==='film')startAct('film');if(poses[t]||x?.cam){A.host(S.room.m[0]||'me')}else if(S.room.m.length)toast(x?.two?by(S.room.m[0]).n+' уже здесь':'Друзья уже здесь')},
+watch(i){const c=casts[i];enter(['f0'],false,c[1]);Object.assign(S.room,{pub:true,host:c[0],nm:c[2],g:c[3],n:c[4]});A.host(c[0]);S.room.act.r=[c[4]>>2,c[4]>>4,c[4]>>3];later(900,'view')},
+ask(){S.room.up=1;later(2400,'stage')},follow(id){S.fol[id]=!S.fol[id];toast(S.fol[id]?'Подскажем, когда начнётся новый эфир':'Подписка отменена')},
+flt(l){S.fl=l||null},lang(l){S.lang=l;try{localStorage.setItem('talkz-lang',l)}catch(e){}document.documentElement.lang=l;document.querySelectorAll('*').forEach(e=>{if(e._h!=null)e._h=null})},
 host(h){S.sheet=null;S.q=S.q.filter(x=>x.k!=='live');S.room.act={k:'live',h,p:0,t:30,r:[3,1,2]};later(1900,'live')},react(i){S.room.act.r[i]++},music(){S.room.mu=!S.room.mu;music(S.room.mu)},
 card(i){const g=G();if(!g||g.win||g.o[g.t]!=='me')return;const c=g.h.me.find(x=>x.i==i);if(!c||!can(g,c))return toast('Эта карта сейчас не подходит');if(c.c===4)S.sheet={k:'color',i:c.i};else play(g,'me',c)},
 col(k){const g=G(),c=g?.h.me.find(x=>x.i===S.sheet?.i);S.sheet=null;if(c)play(g,'me',c,+k)},
@@ -365,10 +744,11 @@ add(){const n=$('nick').value.trim();if(!n)return $('nick').focus();const id='n'
 chat(){const m=$('msg'),t=m.value.trim();if(!t)return;S.room.act.log.push(['me',t]);m.value=''}};
 ev.friend=(f=>id=>{const x=by(id);if(x)delete x.wait;f(id)})(ev.friend);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!b.dataset.a)return;const[k,...v]=b.dataset.a.split(':');A[k](v.join(':'));render()});
+document.addEventListener('input',e=>{if(e.target.id==='rn')S.sheet.n=e.target.value});
 document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.dataset.f]?.();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet&&S.sheet.k!=='color'){S.sheet=null;render()}});
 const tick=()=>{const n=Date.now(),d=S.q.filter(x=>x.at<=n);const a=S.room?.act;let ch=d.length;if(a?.k==='film'&&a.i!=null&&a.on&&a.p<films[a.i][2]){a.p+=.05;ch=1}if(a?.k==='live'&&poses[S.room.th]){a.t-=.25;if(a.t<=0){a.t=30;a.p=(a.p+1)%3}ch=1}if(d.length){S.q=S.q.filter(x=>x.at>n);d.forEach(x=>ev[x.k](x.a))}if(ch)render()};
-const start=d=>{if(d&&d.S)S=d.S;if(S.room)S.room.mu=false;$('sidelogo').innerHTML=logo;render();setInterval(tick,250)};
+const start=d=>{if(d&&d.S)S={...fresh(),...d.S};document.documentElement.lang=S.lang;if(S.room)S.room.mu=false;$('sidelogo').innerHTML=logo;sideRu=$('side').innerHTML;render();setInterval(tick,250)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
