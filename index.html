@@ -477,7 +477,6 @@ const D={
 "Помахать можно всем. Кто не в сети, получит уведомление.": "You can wave to everyone. Friends who are offline get a notification.",
 "Придёт уведомление, что ты в сети и машешь. Зайти можно сразу из него.": "They get a notification that you are online and waving, and can join straight from it.",
 "Так это увидят друзья не в сети": "What offline friends will see",
-"Снова через 1 мин": "Again in 1 min",
 "Сейчас не может": "Busy right now",
 "Увидит позже": "Will see it later",
 "Не беспокоить": "Do not disturb",
@@ -485,11 +484,9 @@ const D={
 "Уведомления выключены": "Notifications are off",
 "Уведомления снова приходят": "Notifications are back on",
 "Уведомления не приходят, а взмахи друзей ждут тебя в приложении": "No notifications, but your friends' waves wait for you in the app",
-"Снова через час": "Again in 1 hour",
 "Ника": "Nika",
 "Оскар": "Oscar",
 "Тахир": "Tahir",
-"Взмахи уже у всех. Одному человеку можно махать раз в час.": "You have waved to everyone. You can wave to one person once an hour.",
 "Кино и английский": "Films and English",
 "Йога и путешествия": "Yoga and travel",
 "Кофе и выставки": "Coffee and exhibitions",
@@ -514,7 +511,9 @@ const D={
 "Запрос отклонён. Человек об этом не узнает": "Request declined. They will not be told",
 "Новые знакомства": "Meet new people",
 "Незнакомые люди смогут помахать тебе. Сначала приходит запрос": "People you do not know can wave to you. It comes as a request first",
-"Подросткам и взрослым друг друга не показываем.": "Teens and adults are never shown to each other."
+"Подросткам и взрослым друг друга не показываем.": "Teens and adults are never shown to each other.",
+"Помахать ещё раз": "Wave again",
+"Уведомление одно, звук только у первого взмаха": "One notification, sound only for the first wave"
 };
 const P=[[/^Привет, (.+)!$/,m=>`Hi, ${en(m[1])}!`],[/^Откликнулись (\d+) из (\d+)$/,m=>`${m[1]} of ${m[2]} waved back`],[/^(\d+) друзей в сети$/,m=>m[1]+' friends online'],[/^(\d+) друзей$/,m=>m[1]+' friends'],[/^(\d+) из (\d+)$/,m=>`${m[1]} of ${m[2]}`],
 [/^В сети, (.+)$/,m=>'Online, '+en(m[1])],[/^(Идёт у всех одновременно|Пауза у всех), (\d+) мин$/,m=>(m[1][0]==='И'?'Playing for everyone':'Paused for everyone')+`, ${m[2]} min`],
@@ -522,7 +521,7 @@ const P=[[/^Привет, (.+)!$/,m=>`Hi, ${en(m[1])}!`],[/^Откликнули
 [/^(.+): теперь цвет (.+)$/,m=>`${en(m[1])}: the colour is now ${en(m[2])}`],[/^(.+): \+2 карты и пропуск хода$/,m=>en(m[1])+': +2 cards and a skipped turn'],[/^(.+): пропуск хода$/,m=>en(m[1])+': turn skipped'],
 [/^(.+) выигрывает$/,m=>en(m[1])+' wins'],[/^На столе (.+)$/,m=>'On the table: '+en(m[1])],[/^Сейчас (.+)$/,m=>'Colour: '+en(m[1])],[/^(жёлтый|розовый|голубой|зелёный) (.+)$/,m=>en(m[1])+' '+({'пропуск':'skip','разворот':'reverse','плюс два':'plus two'}[m[2]]||m[2])],
 [/^Отвечает (.+)$/,m=>en(m[1])+' answers'],[/^Очередь: (.+)$/,m=>'Next up: '+en(m[1])],[/^Ведёт (.+)$/,m=>'Host: '+en(m[1])],[/^Звоним: (.+)$/,m=>'Calling '+en(m[1])],[/^Машем: (.+)$/,m=>'Waving to '+en(m[1])],[/^Помахать: (.+)$/,m=>'Wave to '+en(m[1])],
-[/^(.+) в сети и машет тебе$/,m=>en(m[1])+' is online and waving at you'],[/^(.+) видит уведомление и заходит в сеть$/,m=>en(m[1])+' saw the notification and came online'],[/^Так это увидит (.+)$/,m=>'What '+en(m[1])+' will see'],[/^(.+) не хочет отвлекаться и увидит взмах позже$/,m=>en(m[1])+' is on do not disturb and will see it later'],[/^(.+) принимает запрос\. .+$/,m=>en(m[1])+' accepts. You are friends now'],[/^(.+) пишет тебе$/,m=>en(m[1])+' sent you a message'],[/^Написать: (.+)$/,m=>'Message '+en(m[1])],[/^(.+) машет тебе$/,m=>en(m[1])+' is waving'],[/^(.+) просит слово$/,m=>en(m[1])+' asks to speak'],[/^(.+) машет в ответ$/,m=>en(m[1])+' waves back'],[/^(.+) сейчас не может$/,m=>en(m[1])+' is busy right now'],[/^(.+) заходит в комнату$/,m=>en(m[1])+' joins the room'],[/^(.+) теперь в эфире$/,m=>en(m[1])+' is now live'],
+[/^(.+) в сети и машет тебе( ×\d+)?$/,m=>en(m[1])+' is online and waving at you'+(m[2]||'')],[/^Ещё (×\d+)$/,m=>'Again '+m[1]],[/^(.+) видит уведомление и заходит в сеть$/,m=>en(m[1])+' saw the notification and came online'],[/^Так это увидит (.+)$/,m=>'What '+en(m[1])+' will see'],[/^(.+) не хочет отвлекаться и увидит взмах позже$/,m=>en(m[1])+' is on do not disturb and will see it later'],[/^(.+) принимает запрос\. .+$/,m=>en(m[1])+' accepts. You are friends now'],[/^(.+) пишет тебе$/,m=>en(m[1])+' sent you a message'],[/^Написать: (.+)$/,m=>'Message '+en(m[1])],[/^(.+) машет тебе$/,m=>en(m[1])+' is waving'],[/^(.+) просит слово$/,m=>en(m[1])+' asks to speak'],[/^(.+) машет в ответ$/,m=>en(m[1])+' waves back'],[/^(.+) сейчас не может$/,m=>en(m[1])+' is busy right now'],[/^(.+) заходит в комнату$/,m=>en(m[1])+' joins the room'],[/^(.+) теперь в эфире$/,m=>en(m[1])+' is now live'],
 [/^(.+) теперь у тебя в друзьях$/,m=>en(m[1])+' is now your friend'],[/^(.+) уже здесь$/,m=>en(m[1])+' is already here'],[/^(.+) в блокировке\. .+$/,m=>en(m[1])+' is blocked. Restart the demo to undo it'],[/^(\S+), (\S+)$/,m=>en(m[1])+', '+en(m[2])]];
 const en=t=>{if(Object.hasOwn(D,t))return D[t];for(const[r,f]of P){const m=t.match(r);if(m)return f(m)}return t};
 const toEn=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.data.trim();if(/[а-яё]/i.test(t)&&!n.parentElement.closest('.raw,.me'))n.data=n.data.replace(t,()=>en(t))}
@@ -609,29 +608,29 @@ let ac,beat;const music=on=>{clearInterval(beat);if(!on){ac?.suspend().catch(()=
 
 // Состояние: обычный JSON, чтобы демо не сбрасывалось
 const saved=()=>{try{return localStorage.getItem('talkz-lang')||'ru'}catch(e){return'ru'}};
-const fresh=()=>({name:'',v:'hello',tab:'fr',w:{},added:[],gone:{},bl:{},room:null,q:[],sheet:null,city:true,knock:null,toast:null,all:0,talk:null,k:0,lang:S?.lang||saved(),my:[],fol:{},cre:false,sub:0,fl:null,on:{},push:null,dnd:false,cd:{},dm:{},meet:false,req:null});
+const fresh=()=>({name:'',v:'hello',tab:'fr',w:{},added:[],gone:{},bl:{},room:null,q:[],sheet:null,city:true,knock:null,toast:null,all:0,talk:null,k:0,lang:S?.lang||saved(),my:[],fol:{},cre:false,sub:0,fl:null,on:{},push:null,dnd:false,n:{},dm:{},meet:false,req:null});
 var S;S=fresh();
 const all=()=>[...F,...S.added].filter(f=>!S.bl[f.id]),by=id=>[...F,...S.added].find(f=>f.id===id);
 const later=(ms,k,a)=>S.q.push({at:Date.now()+ms,k,a});
 const toast=t=>{S.toast=t;S.q=S.q.filter(x=>x.k!=='hush');later(2800,'hush')};
 const inRoom=id=>!!S.room&&S.room.m.includes(id);
 const lim=()=>T[S.room?.th]?.two?1:7;
-const enter=(ids,locked,th)=>{S.room={th,m:[...new Set(ids)].filter(i=>!S.bl[i]).slice(0,T[th]?.two?1:7),locked,act:null,mic:true,cam:true};S.v='room';S.toast=S.push=null;S.sheet=null;S.knock=null;S.w=Object.fromEntries(Object.entries(S.w).filter(x=>rest(x[1])));S.all=0;S.q=S.q.filter(x=>['hush','unpush','online','cool','accept','req','dmre'].includes(x.k));later(6500,'visit');later(900,'talk')};
+const enter=(ids,locked,th)=>{S.room={th,m:[...new Set(ids)].filter(i=>!S.bl[i]).slice(0,T[th]?.two?1:7),locked,act:null,mic:true,cam:true};S.v='room';S.toast=S.push=null;S.sheet=null;S.knock=null;S.w=Object.fromEntries(Object.entries(S.w).filter(x=>rest(x[1])));S.all=0;S.q=S.q.filter(x=>['hush','unpush','online','accept','req','dmre'].includes(x.k));later(6500,'visit');later(900,'talk')};
 const join=id=>{if(!S.room||inRoom(id))return;if(S.room.m.length>=lim())return toast(lim()===1?'Эта комната только для двоих':'В комнате уже 8 человек. В Премиуме будет до 15');S.room.m.push(id);delete S.w[id];toast(by(id).n+' '+(S.room.pub?'теперь в эфире':'заходит в комнату'))};
 
-// Одному человеку нельзя махать слишком часто: правило: раз в час, в демо час проходит за минуту
-const rest=s=>s==='ask'||s==='no'||s==='note'||s==='quiet';
+// Друзьям можно махать сколько угодно: повторы собираются в одно уведомление
+const rest=s=>s==='ask'||s==='note';
 const ring=id=>{S.w[id]='sent';later(1100+Math.random()*2600,'reply',id)};
-const wave=id=>{if(S.w[id]||S.cd[id])return;S.cd[id]=1;later(60000,'cool',id);ring(id)};
+const show=id=>{S.push=id;S.q=S.q.filter(x=>x.k!=='unpush');later(5200,'unpush')};
+const wave=id=>{const w=S.w[id];S.n[id]=(S.n[id]||0)+1;if(w==='note')show(id);else if(!w||w==='no')ring(id)};
 const ev={
 hush(){S.toast=null},
 unpush(){S.push=null},
-cool(id){delete S.cd[id];if(rest(S.w[id]))delete S.w[id]},
 accept(id){if(S.w[id]!=='ask'||S.bl[id])return;S.on[id]=1;delete S.w[id];toast(by(id).n+' принимает запрос. Теперь вы друзья')},
 req(){const f=strangers().find(f=>!S.w[f.id]);if(S.meet&&f&&!S.req)S.req=f.id},
 dmre(id){const d=S.dm[id];if(!d||S.bl[id])return;d.push([id,dmsay[(d.length>>1)%dmsay.length]]);if(S.sheet?.k!=='dm'||S.sheet.id!==id)toast(by(id).n+' пишет тебе')},
 online(id){if(S.w[id]!=='note'||S.bl[id])return;S.on[id]=1;S.w[id]='back';if(S.room){if(S.room.locked)later(400,'letin',id);else join(id)}else toast(by(id).n+' видит уведомление и заходит в сеть')},
-reply(id){const f=by(id);if(!f||S.w[id]!=='sent')return;if(id==='f8'){S.w[id]='quiet';if(!S.all)toast(f.n+' не хочет отвлекаться и увидит взмах позже');return}if(f.g===9){S.w[id]='note';if(!S.push){S.push=id;later(5200,'unpush')}if(id!=='f19')later(id==='f13'?6500:11000,'online',id);return}const yes=f.g===1;S.w[id]=yes?'back':'no';if(yes&&S.room){S.room.locked?later(400,'letin',id):join(id)}else if(!S.all)toast(yes?f.n+' машет в ответ':f.n+' сейчас не может')},
+reply(id){const f=by(id);if(!f||S.w[id]!=='sent')return;if(id==='f8'){S.w[id]='quiet';if(!S.all)toast(f.n+' не хочет отвлекаться и увидит взмах позже');return}if(f.g===9){S.w[id]='note';if(!S.push)show(id);if(id!=='f19')later(id==='f13'?6500:11000,'online',id);return}const yes=f.g===1||S.n[id]>2;S.w[id]=yes?'back':'no';if(yes&&S.room){S.room.locked?later(400,'letin',id):join(id)}else if(!S.all)toast(yes?f.n+' машет в ответ':f.n+' сейчас не может')},
 letin(id){join(id)},
 visit(){const r=S.room;if(!r||r.host)return;later(11000,'visit');if(S.knock||S.sheet||r.m.length>=Math.min(5,lim()))return;const f=all().find(f=>(f.g<=1)&&!inRoom(f.id)&&!S.gone[f.id]&&!S.w[f.id]);if(!f)return;if(r.locked||r.pub)S.knock=f.id;else join(f.id)},
 talk(){if(!S.room)return;S.talk=pick(['me',...S.room.m]);later(2200,'talk')},
@@ -681,13 +680,14 @@ const av=f=>`<span class="av">${face(f.look)}</span>`;
 const head=(t,x='')=>`<header class="pad row"><h1 class="grow">${t}</h1>${x}</header>`;
 const nav=()=>`<nav aria-label="Разделы">${[['fr','Друзья',ic.fr()],['rm','Комнаты',ic.room()],['gm','Игры',ic.game()],['me','Я',ic.me()]].map(([k,n,i])=>`<button data-a="tab:${k}" class="${S.tab===k?'on':''}" ${S.tab===k?'aria-current="page"':''}>${i}${n}</button>`).join('')}</nav>`;
 const canWave=f=>f.g<=1||f.g===9;
-const wbtn=f=>{const s=S.w[f.id];if(rest(s)||(S.cd[f.id]&&s!=='sent'&&s!=='back'))return`<span class="soft">Снова через час</span>`;if(s==='sent')return`<button class="btn sm off" disabled>Машем…</button>`;if(s==='back')return`<button class="btn sm w" data-a="meet:${f.id}">Вместе</button>`;return`<button class="btn sm" data-a="wave:${f.id}" aria-label="Помахать: ${esc(f.n)}">${ic.hand(22)}Помахать</button>`};
-const stat=f=>f.wait?'Заявка отправлена':S.w[f.id]==='back'?'Машет в ответ':S.w[f.id]==='note'?'Придёт уведомление':S.w[f.id]==='no'?'Сейчас не может':S.w[f.id]==='quiet'?'Увидит позже':f.id==='f8'?'Не беспокоить':f.g===9?'Не в сети':'<i class="dot"></i>В сети';
+const again=()=>{const l=all().filter(f=>canWave(f)&&S.w[f.id]!=='back'),x=l.filter(f=>!S.n[f.id]);return x.length?x:l};
+const wbtn=f=>{const s=S.w[f.id];if(s==='back')return`<button class="btn sm w" data-a="meet:${f.id}">Вместе</button>`;return`<button class="btn sm" data-a="wave:${f.id}" aria-label="Помахать: ${esc(f.n)}">${ic.hand(22)}${S.n[f.id]?'Ещё ×'+S.n[f.id]:'Помахать'}</button>`};
+const stat=f=>f.wait?'Заявка отправлена':S.w[f.id]==='back'?'Машет в ответ':S.w[f.id]==='sent'?'Машем…':S.w[f.id]==='note'?'Придёт уведомление':S.w[f.id]==='no'?'Сейчас не может':S.w[f.id]==='quiet'?'Увидит позже':f.id==='f8'?'Не беспокоить':f.g===9?'Не в сети':'<i class="dot"></i>В сети';
 const strangers=()=>all().filter(f=>f.g===6);
 const about={f20:'Кино и английский',f21:'Йога и путешествия',f22:'Кофе и выставки'};
 const people=()=>`<div class="sec"><h2>Новые люди</h2></div>${!S.meet?`<div class="live" style="display:grid;gap:12px;margin-top:6px"><p>Здесь можно помахать тем, кого ты ещё не знаешь. Видны только те, кто сам включил знакомства.</p><p class="soft">Подросткам и взрослым друг друга не показываем.</p><button class="btn w" data-a="meetme">Включить знакомства</button></div>`:`${S.req?`<div class="kn" style="animation:none;margin:8px 0"><div class="row">${av(by(S.req))}<div class="grow"><h3>${by(S.req).n} машет тебе</h3><p>${about[S.req]}</p></div></div><div class="two"><button class="btn" data-a="reqno">Отклонить</button><button class="btn y" data-a="reqyes">Принять</button></div><div class="two"><button class="lnk" data-a="report:${S.req}">Пожаловаться</button><button class="lnk" data-a="block:${S.req}">Заблокировать</button></div></div>`:''}${strangers().filter(f=>f.id!==S.req).map(f=>`<div class="fr row"><button data-a="friend:${f.id}">${av(f)}<span><h3>${f.n}</h3><span class="soft">${about[f.id]}</span></span></button>${S.w[f.id]==='ask'?'<span class="soft">Запрос отправлен</span>':`<button class="btn sm" data-a="hi:${f.id}" aria-label="Помахать: ${f.n}">${ic.hand(22)}Помахать</button>`}</div>`).join('')||'<p class="soft">Пока больше никого.</p>'}`}`;
-const home=()=>{const on=all().filter(f=>f.g<=1),fr=all().filter(canWave),sent=fr.filter(f=>S.w[f.id]),back=fr.filter(f=>S.w[f.id]==='back'),can=fr.filter(f=>!S.w[f.id]&&!S.cd[f.id]),more=can.length?`<button class="btn full" style="background:#fff;color:var(--ink)" data-a="waveall">${ic.hand()}Помахать остальным</button>`:'';
-return `<div class="wavebox">${back.length?`<h2>Откликнулись ${back.length} из ${sent.length}</h2><div class="bar"><i style="width:${100*back.length/sent.length}%"></i></div><button class="btn full" data-a="gather">Собрать всех в комнату</button>${more}`:fr.some(f=>S.w[f.id]==='sent')?`<h2>Машем друзьям…</h2><div class="bar"><i style="width:4%"></i></div>${more}<button class="btn full" data-a="new">Открыть комнату</button>`:`<h2>${on.length} друзей в сети</h2><p>${can.length?'Помахать можно всем. Кто не в сети, получит уведомление.':'Взмахи уже у всех. Одному человеку можно махать раз в час.'}</p>${can.length?`<button class="btn full" data-a="waveall">${ic.hand()}Помахать ${can.length<fr.length?'остальным':'всем'}</button>`:''}<button class="btn full" style="background:#fff;color:var(--ink)" data-a="new">${ic.open()}Открыть свою комнату</button>`}</div>
+const home=()=>{const on=all().filter(f=>f.g<=1),fr=all().filter(canWave),sent=fr.filter(f=>S.w[f.id]),back=fr.filter(f=>S.w[f.id]==='back'),can=again(),fresh1=can.some(f=>!S.n[f.id]),more=can.length?`<button class="btn full" style="background:#fff;color:var(--ink)" data-a="waveall">${ic.hand()}${fresh1?'Помахать остальным':'Помахать ещё раз'}</button>`:'';
+return `<div class="wavebox">${back.length?`<h2>Откликнулись ${back.length} из ${sent.length}</h2><div class="bar"><i style="width:${100*back.length/sent.length}%"></i></div><button class="btn full" data-a="gather">Собрать всех в комнату</button>${more}`:fr.some(f=>S.w[f.id]==='sent')?`<h2>Машем друзьям…</h2><div class="bar"><i style="width:4%"></i></div>${more}<button class="btn full" data-a="new">Открыть комнату</button>`:`<h2>${on.length} друзей в сети</h2><p>Помахать можно всем. Кто не в сети, получит уведомление.</p><button class="btn full" data-a="waveall">${ic.hand()}${!fresh1?'Помахать ещё раз':can.length<fr.length?'Помахать остальным':'Помахать всем'}</button><button class="btn full" style="background:#fff;color:var(--ink)" data-a="new">${ic.open()}Открыть свою комнату</button>`}</div>
 <div class="sec"><h2>Сейчас болтают</h2></div>
 ${[[['f9','f10'],0],[['f11','f12'],1]].map(([m,l])=>`<div class="live row"><div class="stack">${m.map(i=>av(by(i))).join('')}</div><div class="grow" style="padding-left:10px"><h3>${m.map(i=>by(i).n).join(', ')}</h3><p class="soft">${l?'Закрытая комната':'Открытая комната'}</p></div><button class="btn sm ${l?'w':'y'}" data-a="${l?'knock':'joinopen'}">${l?ic.hand(22)+'Помахать':'Зайти'}</button></div>`).join('')}
 <div class="sec"><h2>Друзья</h2></div>
@@ -736,7 +736,7 @@ if(a.i==null)return`<div class="body"><h2>Что смотрим?</h2>${films.map
 return`<div class="film ${a.on?'go':''}">${scene(a.i)}<div class="pl"><button class="ib" data-a="pp" aria-label="${a.on?'Пауза для всех':'Включить для всех'}">${a.on?ic.pause():ic.play()}</button><div class="grow" id="fbar"></div></div></div><div id="log" aria-live="polite"></div><form class="say" data-f="chat"><input type="text" id="msg" maxlength="120" placeholder="Написать всем" aria-label="Сообщение" autocomplete="off"><button class="ib" style="background:var(--y);color:var(--ink)" aria-label="Отправить">${ic.send()}</button></form>`};
 
 const sheet=()=>{const s=S.sheet;if(!s)return'';const f=s.id&&by(s.id);let h='';
-if(s.k==='friend')h=`<div class="row"><span class="av" style="width:88px;height:88px;border-radius:28px">${face(f.look)}</span><div><h1>${esc(f.n)}</h1><p class="soft">${f.g===9?'Не в сети':f.g===6?about[f.id]:f.wait?'Ещё не в друзьях':'В сети, '+['Ташкент','Самарканд','Бухара'][f.look%3]}</p></div></div>${f.g<=1?`<button class="btn y full" data-a="wave1:${f.id}" ${S.w[f.id]||S.cd[f.id]?'disabled':''}>${ic.hand()}${S.cd[f.id]?'Снова через час':'Помахать'}</button><button class="btn full" data-a="call:${f.id}">${ic.call()}Позвонить сразу</button><button class="btn full" data-a="dm:${f.id}">${ic.msg()}Написать</button><p class="soft">Помахать значит сказать «привет». Звонок начнётся, только если оба захотят.</p>`:f.g===9?`<button class="btn y full" data-a="wave1:${f.id}" ${S.w[f.id]||S.cd[f.id]?'disabled':''}>${ic.hand()}${S.cd[f.id]?'Снова через час':'Помахать'}</button><p class="soft">Придёт уведомление, что ты в сети и машешь. Зайти можно сразу из него.</p><button class="btn full" data-a="dm:${f.id}">${ic.msg()}Написать</button>`:f.g===6?`<button class="btn y full" data-a="hi:${f.id}" ${S.w[f.id]?'disabled':''}>${ic.hand()}${S.w[f.id]?'Запрос отправлен':'Помахать'}</button><p class="soft">Придёт тихий запрос. Писать и звонить можно, только если его примут.</p>`:''}<div class="two"><button class="btn off" data-a="report:${f.id}">Пожаловаться</button><button class="btn off" data-a="block:${f.id}">Заблокировать</button></div>`;
+if(s.k==='friend')h=`<div class="row"><span class="av" style="width:88px;height:88px;border-radius:28px">${face(f.look)}</span><div><h1>${esc(f.n)}</h1><p class="soft">${f.g===9?'Не в сети':f.g===6?about[f.id]:f.wait?'Ещё не в друзьях':'В сети, '+['Ташкент','Самарканд','Бухара'][f.look%3]}</p></div></div>${f.g<=1?`<button class="btn y full" data-a="wave1:${f.id}" >${ic.hand()}${S.n[f.id]?'Ещё ×'+S.n[f.id]:'Помахать'}</button><button class="btn full" data-a="call:${f.id}">${ic.call()}Позвонить сразу</button><button class="btn full" data-a="dm:${f.id}">${ic.msg()}Написать</button><p class="soft">Помахать значит сказать «привет». Звонок начнётся, только если оба захотят.</p>`:f.g===9?`<button class="btn y full" data-a="wave1:${f.id}" >${ic.hand()}${S.n[f.id]?'Ещё ×'+S.n[f.id]:'Помахать'}</button><p class="soft">Придёт уведомление, что ты в сети и машешь. Зайти можно сразу из него.</p><button class="btn full" data-a="dm:${f.id}">${ic.msg()}Написать</button>`:f.g===6?`<button class="btn y full" data-a="hi:${f.id}" ${S.w[f.id]?'disabled':''}>${ic.hand()}${S.w[f.id]?'Запрос отправлен':'Помахать'}</button><p class="soft">Придёт тихий запрос. Писать и звонить можно, только если его примут.</p>`:''}<div class="two"><button class="btn off" data-a="report:${f.id}">Пожаловаться</button><button class="btn off" data-a="block:${f.id}">Заблокировать</button></div>`;
 if(s.k==='call'||s.k==='wait')h=`<div style="display:grid;justify-items:center;gap:14px;text-align:center"><span class="av" style="width:130px;height:130px;border-radius:44px">${face(s.k==='call'?f.look:11)}</span><h1>${s.k==='call'?'Звоним: '+esc(f.n):'Машем в закрытую комнату'}</h1><p class="soft">${s.k==='call'?'Ждём ответа…':'Жасур и Соня решают, впустить тебя или нет'}</p></div><button class="btn full" data-a="close">Отменить</button>`;
 if(s.k==='add')h=`<h1>Добавить друга</h1><form data-f="add" style="display:grid;gap:12px"><input type="text" id="nick" maxlength="18" placeholder="Имя или ник" aria-label="Имя или ник" autocomplete="off"><button class="btn y">Отправить заявку</button></form>`;
 if(s.k==='invite'){const l=all().filter(f=>canWave(f)&&!inRoom(f.id));h=`<h1>Позвать в комнату</h1>${l.map(f=>`<div class="row"><span class="av">${face(f.look)}</span><h3 class="grow">${esc(f.n)}</h3>${S.w[f.id]==='back'?'<span class="soft">Заходит</span>':wbtn(f)}</div>`).join('')||'<p>Все друзья уже здесь.</p>'}`}
@@ -768,14 +768,14 @@ const sc2=r.th&&!a;$('r-scene').className=r.mu?'lit':'';put('r-scene',sc2?tsc(r.
 if(a?.k==='live'){put('lt','0:'+String(Math.max(0,Math.ceil(a.t))).padStart(2,'0'));a.r.forEach((x,i)=>put('lr'+i,String(x)))}
 put('r-dock',`${a?'':`<div class="dock">${[['act:zet','Зет',ic.game()],['act:q','Вопросы',ic.q()],['act:film','Кино',ic.film()],['act:live','Эфир',ic.air()],['sheet:invite','Позвать',ic.plus()]].map(b=>`<button data-a="${b[0]}">${b[2]}${b[1]}</button>`).join('')}</div>`}<div class="ctl">${r.host&&r.up!==2?'':`<button class="ib ${r.mic?'':'no'}" data-a="mic" aria-label="${r.mic?'Выключить':'Включить'} микрофон">${ic.mic(r.mic)}</button><button class="ib ${r.cam?'':'no'}" data-a="cam" aria-label="${r.cam?'Выключить':'Включить'} камеру">${ic.cam(r.cam)}</button>`}<button class="ib bye" data-a="leave" aria-label="Выйти из комнаты">${ic.bye()}</button></div>`)}
 const k=S.knock&&by(S.knock);put('knock',k?`<div class="kn"><div class="row"><span class="av">${face(k.look)}</span><div class="grow"><h2>${esc(k.n)} ${S.room?.pub?'просит слово':'машет тебе'}</h2><p>${S.room?.pub?'Вывести в эфир?':'Впустить в комнату?'}</p></div><span class="hand">${ic.hand(40)}</span></div><div class="two"><button class="btn" data-a="deny">Не сейчас</button><button class="btn y" data-a="allow">${S.room?.pub?'Вывести':'Впустить'}</button></div></div>`:'');
-put('toast',(S.toast?`<div>${esc(S.toast)}</div>`:'')+(S.push?`<section class="ntf"><p><span>${S.all?'Так это увидят друзья не в сети':'Так это увидит '+esc(by(S.push).n)}</span></p><span class="row">${logo}<span><b>Talkz</b><br><span>${esc(S.name)} в сети и машет тебе</span></span></span></section>`:''));
+put('toast',(S.toast?`<div>${esc(S.toast)}</div>`:'')+(S.push?`<section class="ntf"><p><span>${S.all?'Так это увидят друзья не в сети':'Так это увидит '+esc(by(S.push).n)}</span></p><span class="row">${logo}<span><b>Talkz</b><br><span>${esc(S.name)} в сети и машет тебе${!S.all&&S.n[S.push]>1?' ×'+S.n[S.push]:''}</span></span></span>${!S.all&&S.n[S.push]>1?'<p style="margin:8px 0 0">Уведомление одно, звук только у первого взмаха</p>':''}</section>`:''));
 put('sheet',sheet());if(S.sheet?.k==='dm'){const L=$('dml'),d=S.dm[S.sheet.id]||[],h=d.length?d.map(([i,t])=>`<p class="${i==='me'?'me':''}">${esc(t)}</p>`).join(''):'<span class="soft">Если что-то срочное, лучше написать, чем махать.</span>';if(L._h!==h){put('dml',h);L.scrollTop=1e6}}
 const rn=$('rn');if(rn&&rn.value!==(S.sheet.n||''))rn.value=S.sheet.n||'';side()};
 
 const A={
 tab(k){S.tab=k},sheet(k){S.sheet={k}},close(){S.sheet=null},friend(id){S.sheet={k:'friend',id}},
-wave,wave1(id){S.sheet=null;wave(id);toast('Машем: '+by(id).n)},
-waveall(){S.all=1;all().filter(canWave).forEach(f=>wave(f.id))},
+wave(id){S.all=0;wave(id)},wave1(id){S.sheet=null;S.all=0;wave(id);toast('Машем: '+by(id).n)},
+waveall(){S.all=1;again().forEach(f=>wave(f.id))},
 gather(){enter(all().filter(f=>S.w[f.id]==='back').map(f=>f.id),false)},meet(id){enter([id],false)},
 new(){const was={...S.w},s=all().filter(f=>was[f.id]==='sent'||was[f.id]==='back').map(f=>f.id);enter([],false);s.forEach(id=>was[id]==='back'?later(900,'letin',id):ring(id))},joinopen(){enter(['f9','f10'],false)},
 knock(){S.sheet={k:'wait'};later(2600,'enterLocked')},call(id){S.sheet={k:'call',id};later(2400,'answer',id)},
@@ -786,7 +786,7 @@ dnd(){S.dnd=!S.dnd;toast(S.dnd?'Уведомления выключены':'Ув
 lock(){const r=S.room;r.locked=!r.locked;S.q=S.q.filter(x=>x.k!=='visit');later(3500,'visit');if(!r.locked&&S.knock){const k=S.knock;S.knock=null;join(k)}toast(r.locked?'Теперь без приглашения не зайти':'Дверь открыта для друзей')},
 allow(){const k=S.knock;S.knock=null;join(k)},deny(){S.gone[S.knock]=1;S.knock=null;toast('Ответили мягко: «сейчас не получится»')},
 mic(){S.room.mic=!S.room.mic},cam(){S.room.cam=!S.room.cam},stop(){S.room.act=null;S.q=S.q.filter(x=>x.k!=='bot'&&x.k!=='film'&&x.k!=='live')},
-leave(){if(S.room.th||S.room.pub)S.tab='rm';else S.tab='fr';S.room=S.push=null;S.v='main';S.knock=null;S.sheet=null;S.w=Object.fromEntries(Object.entries(S.w).filter(x=>rest(x[1])));S.gone={};S.q=S.q.filter(x=>['online','cool','accept','req','dmre'].includes(x.k));toast('Разговор окончен')},
+leave(){if(S.room.th||S.room.pub)S.tab='rm';else S.tab='fr';S.room=S.push=null;S.v='main';S.knock=null;S.sheet=null;S.w=Object.fromEntries(Object.entries(S.w).filter(x=>rest(x[1])));S.n=Object.fromEntries(Object.entries(S.n).filter(x=>S.w[x[0]]));S.gone={};S.q=S.q.filter(x=>['online','accept','req','dmre'].includes(x.k));toast('Разговор окончен')},
 report(id){S.sheet=null;toast('Жалоба отправлена (в прототипе она никуда не уходит)')},block(id){S.sheet=null;S.bl[id]=1;if(S.req===id)S.req=null;delete S.w[id];toast(by(id).n+' в блокировке. Вернуть можно, начав демо сначала')},
 act:startAct,theme(t){S.sheet={k:'make',t,g:S.lang==='en'?'English':'Русский',a:T[t].lock?'l':'f'}},
 create(){S.sheet={k:'make',pick:1,t:null,g:S.lang==='en'?'English':'Русский',a:'f',n:''}},golive(){A.create();S.sheet.a='a'},
