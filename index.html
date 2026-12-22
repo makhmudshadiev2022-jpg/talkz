@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Talkz прототип</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--p:#5c00b8;--deep:#3b0080;--night:#26005a;--lift:#7420cf;--y:#fdd844;--ink:#26004f;--soft:#dcc6fa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.4 Rubik,"Arial Rounded MT Bold",Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.08;font-weight:900}h2{font-size:21px;line-height:1.15;font-weight:900}h3{font-size:17px;font-weight:700}
+svg{display:block}
+.stage{height:100%;display:flex;justify-content:center;align-items:center;gap:6vw}
+.side{display:none}
+#phone{position:relative;width:100%;height:100%;background:var(--p);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:680px){
+ #phone{width:390px;flex:none;height:min(844px,calc(100% - 32px));border-radius:44px;border:9px solid #12002b}
+ .side{display:grid;gap:18px;width:270px}.side svg{width:130px}
+ .side ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;color:var(--soft)}.side b{color:#fff}
+}
+#scr{flex:1;min-height:0;display:flex;flex-direction:column}
+.pad{padding:18px 16px}.body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 24px;scrollbar-width:none}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.soft{color:var(--soft);font-size:14px}
+.btn{min-height:48px;padding:10px 20px;border-radius:16px;font-weight:700;background:var(--deep);display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center}
+.btn.y{background:var(--y);color:var(--ink)}.btn.w{background:#fff;color:var(--ink)}.btn.full{width:100%}
+.btn.sm{min-height:44px;padding:8px 14px;border-radius:14px;font-size:15px}
+.btn:active,.ib:active{transform:scale(.96)}.btn:disabled{opacity:.75;cursor:default}
+.btn.off{background:transparent;color:var(--soft);padding-inline:4px;font-weight:500}
+.ib{width:48px;height:48px;border-radius:50%;background:var(--deep);display:grid;place-items:center;flex:none}
+.ib.no{background:#fff;color:var(--ink)}.ib.bye{background:#ff4d5e}
+input[type=text]{width:100%;height:50px;border-radius:16px;border:0;background:#fff;color:var(--ink);padding:0 16px;font-size:17px}
+input::placeholder{color:#75629a}
+.hello{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:7vh 22px 22px;gap:18px;overflow:auto}
+.hello .logo{width:min(82%,300px);margin:auto}
+.hello form{display:grid;gap:12px}
+.av{width:54px;height:54px;border-radius:18px;overflow:hidden;flex:none;position:relative}
+.av svg,.tile>svg{width:100%;height:100%}
+.fr{padding:9px 0}.fr>button:first-child{flex:1;display:flex;gap:12px;align-items:center;text-align:left}
+.gray .av{filter:grayscale(1);opacity:.6}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#54f0a5;margin-right:6px}
+.live{background:var(--deep);border-radius:24px;padding:14px;margin:12px 0}
+.stack{display:flex}.stack .av{width:46px;height:46px;border-radius:50%;border:3px solid var(--deep);margin-right:-12px}
+.sec{margin:20px 0 4px;display:flex;justify-content:space-between;align-items:center}
+.wavebox{background:var(--y);color:var(--ink);border-radius:24px;padding:16px;display:grid;gap:12px}
+.wavebox .btn{background:var(--ink);color:#fff}
+.bar{height:10px;border-radius:9px;background:#0003;overflow:hidden}.bar i{display:block;height:100%;background:currentColor;border-radius:9px;transition:width .4s}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--soft);border-radius:16px}
+nav button.on{color:var(--y);font-weight:700}
+#r-head{padding:12px 16px 10px}
+.lock{min-height:44px;border-radius:14px;padding:6px 14px 6px 10px;display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;background:var(--y);color:var(--ink)}
+.lock.c{background:var(--ink);color:#fff}
+#r-tiles.big{flex:1;min-height:0;display:grid;gap:8px;padding:0 12px 8px;grid-auto-rows:1fr}
+.c1{grid-template-columns:1fr}.c2{grid-template-columns:1fr 1fr}
+.c2 .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile>svg{overflow:visible}
+.tile{position:relative;border-radius:24px;overflow:hidden;min-height:0;border:4px solid transparent}
+.tile.talk{border-color:var(--y)}.tile>svg{position:absolute;inset:0}
+.nm{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:var(--ink);color:#fff;border-radius:10px;padding:3px 9px;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#r-tiles.strip{display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto;flex:none;scrollbar-width:none}
+.strip .tile{width:78px;height:92px;flex:none;border-radius:18px}.strip .nm{left:4px;bottom:4px;font-size:13px;padding:1px 6px;max-width:calc(100% - 8px)}
+.cnt{position:absolute;top:4px;right:4px;background:#fff;color:var(--ink);font-weight:900;font-size:14px;border-radius:9px;min-width:26px;text-align:center;padding:2px 5px}
+.camoff{position:absolute;inset:0;display:grid;place-items:center;background:var(--ink);font-weight:900;font-size:44px}.strip .camoff{font-size:28px}
+#r-act{flex:1;min-height:0;display:flex;flex-direction:column}
+#r-act:empty{display:none}
+.dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px 10px}
+.dock button{min-height:58px;border-radius:18px;background:var(--deep);display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:500}
+.dock button.on{background:var(--y);color:var(--ink)}
+.ctl{display:flex;justify-content:center;gap:18px;padding:6px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#knock{position:absolute;left:12px;right:12px;top:68px;z-index:5}
+.kn{background:#fff;color:var(--ink);border-radius:26px;padding:14px;display:grid;gap:12px;animation:drop .3s}
+.kn .av{width:62px;height:62px}.kn .hand{animation:wave .5s 5 alternate;transform-origin:70% 90%;color:var(--p)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kn .btn{background:#eadcff;color:var(--ink)}.kn .btn.y{background:var(--y)}
+#toast{position:absolute;left:16px;right:16px;top:62px;z-index:9;pointer-events:none;display:grid;justify-items:center}
+#toast div{background:#fff;color:var(--ink);border-radius:16px;padding:11px 18px;font-weight:500;text-align:center;animation:drop .25s}
+#sheet .veil{position:absolute;inset:0;background:#14002fcc;z-index:7}
+#sheet .sh{position:absolute;left:0;right:0;bottom:0;z-index:8;max-height:86%;overflow:auto;background:var(--lift);border-radius:30px 30px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:up .25s}
+.gm{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--deep);border-radius:24px;padding:14px;margin-top:10px;min-height:86px}
+.gm.hot{background:var(--y);color:var(--ink)}.gm.hot .soft{color:#4d2680}.gm.wait{background:transparent;border:2px solid #7d35d2}
+.gm .pic{width:58px;height:58px;flex:none}
+.table{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:var(--deep);border-radius:28px;margin:0 12px;padding:10px;text-align:center;position:relative}
+.card{width:66px;height:98px;border-radius:14px;color:var(--ink);position:relative;overflow:hidden;flex:none;display:grid;place-items:center;font-weight:900;font-size:36px;border:4px solid #fff}
+.card::before{content:"";position:absolute;width:44px;height:170%;background:#ffffff66;transform:rotate(38deg)}
+.card span,.card small{position:relative}.card small{position:absolute;top:2px;left:6px;font-size:15px}
+.card.t{font-size:26px}
+.k0{background:#fdd844}.k1{background:#ff7387}.k2{background:#4cc3ff}.k3{background:#43dba0}.k4{background:#fff}
+.back{background:var(--p);color:var(--y)}.back::before{display:none}
+.big2 .card{width:92px;height:136px;font-size:52px;border-radius:18px}.big2 .card.t{font-size:32px}
+.hand2{display:flex;gap:6px;overflow-x:auto;padding:14px 12px 6px;flex:none;scrollbar-width:none}
+.hand2 .card{transition:transform .15s}.hand2 .ok{transform:translateY(-9px)}.hand2 .nope{opacity:.5}
+.hand2::before,.hand2::after{content:"";margin:auto}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cols button{height:74px;border-radius:18px;color:var(--ink);font-size:30px;font-weight:900}
+.decks{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;flex:none;scrollbar-width:none}.decks .btn{flex:none}
+.q{flex:1;min-height:0;margin:0 26px;border-radius:32px;background:#fff;color:var(--ink);padding:22px;display:flex;flex-direction:column;justify-content:space-between;position:relative;width:calc(100% - 52px);text-align:left;overflow:auto;animation:flip .3s}
+.q.shut{background:var(--y);align-items:center;justify-content:center;gap:16px;text-align:center}
+.q p{font-size:clamp(21px,6.4vw,27px);line-height:1.18;font-weight:700}
+@media(min-width:680px){.q p{font-size:26px}}
+.q .who{display:flex;align-items:center;gap:10px;font-weight:500}.q .av{width:44px;height:44px;border-radius:50%}
+.film{margin:0 12px;border-radius:22px;overflow:hidden;flex:none;background:#000}
+.film svg{width:100%}.pl{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink)}
+.pl .bar{flex:1;background:#ffffff40;color:var(--y)}
+#r-scene{flex:none;position:relative}#r-scene>svg{width:100%;height:112px}#r-scene .btn{position:absolute;right:14px;bottom:12px}
+.lit .spin{animation:mv 2.4s ease-in-out infinite alternate}.lit .bl{animation:blink .5s steps(2) infinite}@keyframes blink{50%{opacity:.3}}
+.rm{position:relative;width:100%;border-radius:24px;overflow:hidden;margin-top:12px;text-align:left;display:block;color:#fff}.rm>svg{width:100%;height:112px}
+.rm>span{display:block;padding:10px 16px 14px}.rm .soft{color:#fff;opacity:.86}
+.air{flex:1;min-height:0;position:relative;margin:0 12px;border-radius:28px;overflow:hidden;background:var(--deep)}.air>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.air .tag{position:absolute;left:12px;top:12px;background:#ff4d5e;color:#26004f;font-weight:700;border-radius:12px;padding:5px 11px;font-size:15px}
+.air .pose{position:absolute;left:12px;right:12px;bottom:12px;background:var(--ink);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+#lt{font-size:30px;font-weight:900;color:var(--y);font-variant-numeric:tabular-nums}
+.rea{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:8px;padding:10px 12px 4px}.rea .btn{padding-inline:12px}
+#log{flex:1;min-height:0;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+#log p{background:var(--deep);border-radius:14px;padding:7px 12px;align-self:flex-start;max-width:86%;overflow-wrap:anywhere}#log p.me{align-self:flex-end;background:var(--y);color:var(--ink)}
+.say{display:flex;gap:8px;padding:4px 12px}.say input{flex:1}
+.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;background:var(--deep);border-radius:24px;overflow:hidden}
+.cmp>*{padding:14px 10px;font-size:15px}.cmp .pr{background:var(--y);color:var(--ink);font-weight:700}
+.sw{width:58px;height:34px;border-radius:20px;background:var(--ink);position:relative;flex:none}.sw::after{content:"";position:absolute;width:26px;height:26px;top:4px;left:4px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--y)}.sw.on::after{left:28px;background:var(--ink)}
+.opt{display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;text-align:left}
+.mouth{animation:talk .35s infinite alternate;transform-box:fill-box;transform-origin:center}
+.go .mv{animation:mv 9s linear infinite alternate}
+@keyframes drop{from{transform:translateY(-14px)}}@keyframes up{from{transform:translateY(60px)}}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}@keyframes talk{to{transform:scaleY(.35)}}
+@keyframes flip{from{transform:rotateY(70deg)}}@keyframes mv{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+<aside class="side"><div id="sidelogo"></div><h2>Прототип Talkz</h2>
+<ul><li><b>Помахать всем</b> и собрать комнату</li><li><b>Закрыть комнату</b> и подождать, пока кто-то помашет</li><li>Выбрать <b>комнату по настроению</b>: свидание, диско, йога</li><li>Сыграть в <b>«Зет»</b></li><li>Вытянуть карточку с <b>вопросом</b></li><li>Включить <b>кино</b> или <b>эфир</b> на всех</li></ul>
+<p class="soft">Друзья здесь нарисованные, настоящих звонков пока нет.</p></aside>
+<main id="phone"><div id="scr"></div><div id="knock" aria-live="polite"></div><div id="toast" role="status"></div><div id="sheet"></div></main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const put=(i,h)=>{const e=$(i);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+// Рисунки
+const I=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ic={
+hand:s=>I('<path d="M7.6 12V6.2M11 11V4M14.4 11V4.6M17.8 12.5V7.4" stroke-width="2.9"/><path d="M6.3 11.5h12.9v3.6a6.2 6.2 0 0 1-11.6 3L3.6 13.4a1.4 1.4 0 0 1 2.1-1.8z" fill="currentColor" stroke-width="1"/>',s),
+open:()=>I('<path d="M4 21h16M6 21V4l9-1.5V21M15 5h3v16"/><path d="M11.6 12v.6"/>'),
+lock:()=>I('<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>'),
+fr:()=>I('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500M16 4.500a4 4 0 0 1 0 7M18.500 15.500c2 .9 3.500 2.700 3.500 5.500"/>'),
+game:()=>I('<rect x="4" y="5" width="11" height="15" rx="2.500" transform="rotate(-10 9 12)"/><path d="M15 4.500l3.500 1a2 2 0 0 1 1.400 2.500l-3 11"/>'),
+me:()=>I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21.500c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'),
+q:()=>I('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4v-4H6a2 2 0 0 1-2-2z"/><path d="M10 8a2 2 0 1 1 2.600 1.900c-.5.200-.6.500-.6 1M12 13.600v.1"/>'),
+film:()=>I('<rect x="3" y="9" width="18" height="12" rx="2.500"/><path d="M3.500 9L20 4.500M8 8l-1-3M14 6.300l-1-3"/>'),
+plus:()=>I('<path d="M12 5v14M5 12h14"/>'),
+mic:o=>I('<rect x="9" y="2.500" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/>'+(o?'':'<path d="M3 3l18 18"/>')),
+cam:o=>I('<rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l6-3.500v9L15 13z"/>'+(o?'':'<path d="M3 3l18 18"/>')),
+bye:()=>I('<path d="M6 6l12 12M18 6L6 18"/>'),
+play:()=>I('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),pause:()=>I('<path d="M8 5v14M16 5v14" stroke-width="4"/>'),
+air:()=>I('<circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M7.500 16.500a6.300 6.300 0 0 1 0-9M16.500 7.500a6.300 6.300 0 0 1 0 9M4.500 19.500a10.600 10.600 0 0 1 0-15M19.500 4.500a10.600 10.600 0 0 1 0 15"/>'),
+room:()=>I('<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2.500 12.500a2 2 0 0 1 4 0V15h11v-2.500a2 2 0 0 1 4 0V19h-19zM5 19v2M19 19v2"/>'),
+heart:()=>I('<path d="M12 20.500C2 14 3 5 8 5c2.200 0 3.400 1.500 4 2.700C12.600 6.500 13.800 5 16 5c5 0 6 9-4 15.500z" fill="currentColor"/>'),
+fire:()=>I('<path d="M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z" fill="currentColor"/>'),
+send:()=>I('<path d="M4 12h15M13 6l6 6-6 6"/>'),call:()=>I('<path d="M5 3h4l1.500 5L8 10a13 13 0 0 0 6 6l2-2.500 5 1.500v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>')};
+const logo=`<svg class="logo" viewBox="0 0 520 540" role="img" aria-label="Talkz"><g transform="translate(0 8)"><path d="M6 146H322V224L176 432H330V524H0V452L178 238H6Z" fill="#fff"/><path d="M18 148H340V224L176 434H346V526H12V460L196 238H18Z" fill="#fdd844"/><text transform="translate(128 420) rotate(-51)" font-family="Rubik,Arial" font-weight="900" font-size="84" fill="#fff" stroke="#e0b51f" stroke-width="3" paint-order="stroke" textLength="176">talk</text><path d="M376 0H508L497 346H387Z" fill="#fff"/><ellipse cx="442" cy="462" rx="69" ry="65" fill="#fff"/></g></svg>`;
+const skin=['#f3c3a0','#e0a077','#c98258','#f8d3b8'],hc=['#2a1712','#5b2f1c','#c8752d','#171326','#e9b949'],bg=['#ff7387','#4cc3ff','#fdd844','#43dba0','#ff9d52','#c79bff'],sh=['#fff','#26004f','#fdd844','#ff5c7a','#2a6fe0'];
+const F=[['Камила',1],['Тимур',1],['Лола',1],['Дина',1],['Бек',1],['Нигора',1],['Артём',1],['Малика',0],['Рустам',0],['Санжар',2],['Аня',2],['Жасур',3],['Соня',3],['Эльдар',9]].map(([n,g],i)=>({id:'f'+i,n,g,look:i}));
+const face=(k,talk)=>{const s=skin[k%4],h=hc[(k*3+1)%5],b=bg[k%6],c=sh[(k*2+1)%5]===b?'#fff':sh[(k*2+1)%5],t=k%5;
+const hb=['<path d="M22 50C18 14 82 14 78 50L84 92H16Z"/>','','<circle cx="50" cy="13" r="12"/>','<path d="M20 46C14 12 86 12 80 46V74H20Z"/>',''][t];
+const hf=['<path d="M27 46C28 20 72 18 73 46C62 42 52 38 46 30C42 38 34 43 27 46Z"/>','<path d="M27 42C24 14 76 12 73 42L68 32C56 36 42 34 33 31Z"/>','<path d="M27 44C26 16 74 16 73 44C64 28 36 28 27 44Z"/>','<path d="M27 44V34C32 16 68 16 73 34V44Z"/>','<path d="M26 40C18 30 28 18 36 20C40 10 54 11 57 17C68 12 78 24 74 40C64 30 38 30 26 40Z"/>'][t];
+return `<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="${b}" d="M-100-100H200V250H-100Z"/><path fill="#ffffff38" d="M55-100H130L60 250H-20Z"/><g fill="${h}">${hb}</g><path d="M8 180C8 88 30 82 50 82S92 88 92 180Z" fill="${c}"/><path d="M41 66H59V84C56 91 44 91 41 84Z" fill="${s}"/><path d="M41 72C46 78 54 78 59 72V77C54 82 46 82 41 77Z" fill="#0002"/><path d="M27 42C27 18 73 18 73 42C73 64 62 75 50 75S27 64 27 42Z" fill="${s}"/><g fill="${h}">${hf}</g><g fill="#26004f"><ellipse cx="40" cy="49" rx="2.800" ry="3.600"/><ellipse cx="60" cy="49" rx="2.800" ry="3.600"/></g>${k%4==1?'<g fill="none" stroke="#26004f" stroke-width="2"><circle cx="40" cy="49" r="7.500"/><circle cx="60" cy="49" r="7.500"/><path d="M47.500 49h5"/></g>':''}<path class="${talk?'mouth':''}" d="M42 60C46 62 54 62 58 60C57 69 43 69 42 60Z" fill="#8d1f3a"/></svg>`};
+
+// Данные
+const decks={
+'Знакомство':['Какая мелочь может сделать твой день?','Какую песню ты знаешь от первого до последнего слова?','Где в городе ты чувствуешь себя лучше всего?','Чему тебе хотелось бы научиться за один вечер?','Какой запах сразу возвращает тебя в детство?','Что ты готовишь лучше всего?','Какой фильм ты можешь пересматривать бесконечно?','О чём ты можешь говорить целый час без подготовки?'],
+'Поближе':['Какие слова ты помнишь до сих пор?','Когда в последний раз тебе было по-настоящему спокойно?','За что ты себя уважаешь?','Что люди чаще всего понимают о тебе неправильно?','Какой совет изменил твою жизнь?','Чего ты сейчас боишься, но всё равно делаешь?','Кому тебе давно хочется позвонить?','Что для тебя значит быть рядом?'],
+'Для двоих':['Что ты помнишь о нашем первом разговоре?','Какая моя привычка тебя смешит?','Куда поедем, как только сможем?','Когда тебе особенно не хватает меня рядом?','Какой обычный день ты хочешь прожить вместе ещё раз?','Как мне лучше поддержать тебя, когда тяжело?','Какая песня про нас?','Что мы ещё ни разу не пробовали вместе?'],
+'Английский':['What made you smile today?','Which city would you like to live in, and why?','What do you usually eat for breakfast?','Tell us about your best friend in three sentences.','What would you do with one free month?','What is a word you really like?','What was your favourite game as a child?','Describe this room without naming it.'],
+'Смешные':['Какая твоя самая нелепая покупка?','Кто из компании первым потеряется в поездке?','Покажи своё лицо, когда звонит незнакомый номер.','Какое прозвище у тебя было в школе?','Кем ты точно не сможешь работать и дня?','Какое сообщение ты случайно отправляешь не туда?','Изобрази кого-нибудь из этой комнаты.','Какой закон ты введёшь первым, если станешь главным на день?']};
+const films=[['Последний трамвай','1 ч 38 мин',98],['Кот на крыше','1 ч 12 мин',72],['Озеро в июле','2 ч 05 мин',125]];
+const scene=i=>['<path fill="#ff8f6b" d="M0 0H320V180H0Z"/><circle cx="230" cy="78" r="36" fill="#ffd98a"/><path fill="#a83d73" d="M0 90h40V60h36v40h30V44h44v60h40V72h50v36h30V54h50V180H0Z"/><path fill="#4a1a58" d="M0 138H320V180H0Z"/><g class="mv"><rect x="90" y="84" width="140" height="58" rx="12" fill="#fdd844"/><rect x="90" y="118" width="140" height="24" rx="8" fill="#d83a4f"/><path fill="#fff4cf" d="M102 94h24v20h-24zM132 94h24v20h-24zM162 94h24v20h-24zM192 94h26v20h-26z"/><path d="M160 84L150 66H176" stroke="#2c0b3a" stroke-width="3" fill="none"/><circle cx="118" cy="144" r="8" fill="#1d0628"/><circle cx="202" cy="144" r="8" fill="#1d0628"/></g><path d="M0 66H320M0 153H320" stroke="#2c0b3a" stroke-width="2"/>',
+'<path fill="#1c2f75" d="M0 0H320V180H0Z"/><circle cx="236" cy="62" r="40" fill="#fff3c4"/><path fill="#fff" d="M40 30h2v2h-2zM90 54h2v2h-2zM140 24h2v2h-2zM290 120h2v2h-2zM60 90h2v2h-2z"/><path fill="#122050" d="M0 110h60V80h50v40h210v60H0Z"/><path fill="#a34444" d="M60 180L170 118 320 150V180Z"/><path fill="#7e2f3b" d="M96 160V122h24v24Z"/><g class="mv"><path fill="#0c0b1e" d="M196 130C190 104 204 92 214 92L212 78 221 86H229L238 78 236 96C244 108 242 124 238 132ZM198 128C170 132 168 104 178 98 174 116 186 120 198 116Z"/><path fill="#fdd844" d="M218 91h4v4h-4zM228 91h4v4h-4z"/></g>',
+'<path fill="#8fdcff" d="M0 0H320V180H0Z"/><circle cx="70" cy="42" r="22" fill="#fff3a6"/><path fill="#7b9ed8" d="M0 100L60 50 110 92 170 34 240 96 280 66 320 100Z"/><path fill="#4f74b8" d="M170 34L240 96H190Z"/><path fill="#1486b8" d="M0 98H320V180H0Z"/><path stroke="#7fd4ee" stroke-width="3" d="M20 120h50M210 116h70M60 160h60M190 164h80"/><g class="mv"><path fill="#fff" d="M158 58V128H112Z"/><path fill="#ff7387" d="M164 70V128H198Z"/><path fill="#7a3b22" d="M100 132H214L196 152H116Z"/></g>'].map(s=>`<svg viewBox="0 0 320 180" aria-hidden="true">${s}</svg>`)[i];
+const chat=['О, я давно хочу это посмотреть','Сделайте погромче','Подождите, а кто это?','Ахаха, вот это момент','Поставьте на паузу, я за чаем','Так, никому не спойлерить','Красиво снято'];
+
+// Тематические комнаты
+const cup=(x,c)=>`<path d="M${x} 62h34v16a16 16 0 0 1-34 0z" fill="${c}"/><path d="M${x+34} 67h5a6 6 0 0 1 0 13h-6" fill="none" stroke="${c}" stroke-width="4"/><ellipse cx="${x+17}" cy="62" rx="17" ry="4" fill="#5a2c14"/><path d="M${x+11} 50c-5-7 5-9 0-17M${x+23} 50c-5-7 5-9 0-17" fill="none" stroke="#ffffff99" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x+17}" cy="97" rx="27" ry="4" fill="#0003"/>`;
+const candle=x=>`<circle cx="${x+5}" cy="34" r="30" fill="#ffd98a33"/><circle cx="${x+5}" cy="34" r="16" fill="#ffd98a44"/><path d="M${x} 46h10v44h-10z" fill="#fff1dc"/><path d="M${x+5} 22c7 9 6 18 0 20-6-2-7-11 0-20z" fill="#fdd844"/><path d="M${x-9} 90h28v6h-28z" fill="#fdd844"/>`;
+const glass=x=>`<path d="M${x} 44h24c1 18-4 25-12 25s-13-7-12-25z" fill="#ffffff55"/><path d="M${x+1} 53h22c-1 11-5 15-11 15s-10-4-11-15z" fill="#e0305a"/><path d="M${x+12} 69v23M${x+3} 94h18" stroke="#ffffffaa" stroke-width="3"/>`;
+const plate=(x,f)=>`<ellipse cx="${x}" cy="96" rx="50" ry="9" fill="#fff"/><ellipse cx="${x}" cy="94" rx="34" ry="5" fill="#d9dce8"/>${f}`;
+const fl=c=>`<path d="M0 94h390v26H0z" fill="${c}"/>`;
+const T={
+film:{n:'Кинозал',d:'Один фильм у всех сразу, болтайте прямо поверх',p:'#4a0f2b',q:'#2b0517',s:'<path d="M95 0h200v66H95z" fill="#fff3c4"/><path d="M0 0h70c0 40-8 70-26 94H0zM390 0h-70c0 40 8 70 26 94h44z" fill="#c31f3d"/><path d="M18 0v92M42 0v84M372 0v92M348 0v84" stroke="#8d1029" stroke-width="5"/>'+[40,104,168,232,296].map(x=>`<rect x="${x}" y="78" width="54" height="50" rx="14" fill="#e0344f"/>`).join('')},
+date:{n:'Свидание',d:'Комната на двоих: свечи, вино и вопросы для пары',p:'#7a0f3d',q:'#4d0626',lock:1,two:1,s:'<path d="M250 0h90v70h-90z" fill="#2a1450"/><circle cx="312" cy="24" r="12" fill="#fff3c4"/><path d="M295 0v70M250 35h90" stroke="#a8345f" stroke-width="5"/>'+fl('#b3224f')+candle(188)+glass(120)+glass(246)+'<path d="M60 92c-12-14-24-20-16-29 6-6 13-2 16 4 3-6 10-10 16-4 8 9-4 15-16 29z" fill="#ff7387"/>'},
+coffee:{n:'Увидеться на кофе',d:'Десять минут поболтать, как в кофейне за углом',p:'#74401f',q:'#4b270f',s:'<path d="M40 0v18M195 0v10M350 0v18" stroke="#2f1505" stroke-width="3"/><path d="M18 36c0-24 44-24 44 0zM173 28c0-24 44-24 44 0zM328 36c0-24 44-24 44 0z" fill="#fdd844"/>'+fl('#a8642f')+cup(110,'#fff')+cup(236,'#ff8a6b')+'<path d="M176 92c-6-20 40-24 40-4 0 6-34 10-40 4z" fill="#e9a24a"/><path d="M186 80l6 13M198 77l3 16" stroke="#b96d1f" stroke-width="3"/>'},
+biz:{n:'Бизнес-завтрак',d:'Встреча по делу: один показывает, остальные смотрят',p:'#1d58a3',q:'#113a70',s:'<path d="M30 70V26h30v44M70 70V8h36v62M280 70V18h34v52M324 70V36h36v34" fill="#6fa8ea"/><path d="M0 70h390v26H0z" fill="#2f6fc0"/>'+fl('#0e2f5c')+'<path d="M150 42h90v48h-90z" fill="#e8eef8"/><path d="M140 90h110v7H140z" fill="#b8c6dc"/><path d="M162 80V66h12v14M182 80V58h12v22M202 80V50h12v30" fill="#fdd844"/>'+cup(74,'#fff')+plate(318,'<circle cx="306" cy="90" r="9" fill="#fdd844"/><path d="M318 92c-4-14 26-16 26-2z" fill="#e9a24a"/>')},
+dinner:{n:'Ужин',d:'Все за одним столом, даже если вы в разных городах',p:'#7c2f16',q:'#4f1a08',s:'<path d="M195 0v14" stroke="#2f0c02" stroke-width="4"/><path d="M155 40c0-34 80-34 80 0z" fill="#fdd844"/><path d="M155 40h80l50 56H105z" fill="#fdd84433"/>'+fl('#b5502a')+plate(195,'<path d="M160 92c0-34 70-34 70 0z" fill="#f2b04a"/><circle cx="182" cy="78" r="4" fill="#c8402a"/><circle cx="204" cy="76" r="4" fill="#c8402a"/><circle cx="194" cy="86" r="4" fill="#8a3a12"/>')+glass(86)+glass(280)+plate(330,'')},
+disco:{n:'Диско',d:'Свет, шар и общий танцпол. Есть кнопка с музыкой',p:'#27107a',q:'#14064a',s:'<g class="bl"><path d="M195 34L20 120h90z" fill="#ff5fa266"/><path d="M195 34L280 120h90z" fill="#4cc3ff66"/></g><path d="M195 34L150 120h90z" fill="#fdd84455"/><path d="M195 0v12" stroke="#fff" stroke-width="3"/><circle cx="195" cy="36" r="25" fill="#d9e4ff"/><path d="M171 28h48M170 40h50M176 51h38M195 11v50M182 14c-7 15-7 29 0 45M208 14c7 15 7 29 0 45" stroke="#7a8fd0" stroke-width="2" fill="none"/>'+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*49} 100h49v20h-49z" fill="${['#ff5fa2','#4cc3ff','#fdd844','#7a4dff'][i%4]}"/>`).join('')+'<g class="spin" fill="#0b0230"><circle cx="110" cy="62" r="8"/><path d="M103 72h15l3 16-5 24h-5l-1-18-5 18h-5l3-24zM103 72L88 58l4-4 15 14M118 74l16-8 2 5-16 10"/><circle cx="270" cy="62" r="8"/><path d="M263 72h15l3 16-5 24h-5l-1-18-5 18h-5l3-24zM263 72l-14 10-3-5 14-10M278 74l12-18 5 3-12 20"/></g>'},
+lang:{n:'Язык вместе',d:'Разговорная практика: тяните вопросы и отвечайте по-английски',p:'#046a86',q:'#00465a',s:'<path d="M36 12h120a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H76L56 86V68H36a12 12 0 0 1-12-12V24a12 12 0 0 1 12-12z" fill="#fff"/><text x="96" y="50" text-anchor="middle" font-weight="900" font-size="28" fill="#00465a">Hello!</text><path d="M234 26h120a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12h-18v18l-20-18h-82a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fdd844"/><text x="294" y="64" text-anchor="middle" font-weight="900" font-size="26" fill="#00465a">Salom!</text><path d="M150 112V92c20-8 34-4 45 4 11-8 25-12 45-4v20c-20-8-34-4-45 4-11-8-25-12-45-4z" fill="#ff8a6b"/>'},
+sport:{n:'Тренировка',d:'Один ведёт, остальные повторяют. Таймер общий',p:'#a92f19',q:'#6f1a0a',s:fl('#6f1a0a')+'<path d="M110 60h170v8H110z" fill="#e6e9f2"/><path d="M96 34h18v60H96zM276 34h18v60h-18z" fill="#fdd844"/><path d="M78 44h16v40H78zM296 44h16v40h-16z" fill="#26004f"/><path d="M28 96a18 18 0 1 1 26 0zM34 66c0-14 14-14 14 0" fill="#26004f" stroke="#26004f" stroke-width="5"/><path d="M336 52h22v44h-22z" fill="#4cc3ff"/><path d="M341 42h12v10h-12z" fill="#fff"/>'},
+yoga:{n:'Йога',d:'Спокойный свет, ведущий показывает позы, все дышат вместе',p:'#4c4fa8',q:'#30337a',s:'<circle cx="195" cy="66" r="50" fill="#ffc48a"/><path d="M0 84C60 50 110 62 160 84S290 50 390 80v40H0z" fill="#7a72c9"/>'+fl('#30337a')+'<path d="M120 100h150v9H120z" fill="#ff7387"/><circle cx="195" cy="36" r="10" fill="#26004f"/><path d="M195 50v28M195 54l-28 26M195 54l28 26M158 92c20-14 54-14 74 0" stroke="#26004f" stroke-width="11" stroke-linecap="round" fill="none"/>'}};
+const tsc=k=>`<svg viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" style="background:${T[k].q}" aria-hidden="true">${T[k].s}</svg>`;
+// Позы: [название, голова x,y, линии тела]
+const poses={sport:[['Приседания',86,52,'M86 68L96 104M86 72L136 74M96 104L138 108L126 150'],['Планка',38,92,'M54 98L112 112L168 142M58 100L60 142L80 142'],['Прыжки',100,34,'M100 50V96M100 56L66 24M100 56L134 24M100 96L72 144M100 96L128 144']],
+yoga:[['Поза дерева',100,40,'M100 56V98M100 60L84 26L100 8M100 60L116 26L100 8M100 98V150M100 98L126 110L102 124'],['Поза воина',92,40,'M92 56V100M44 64H142M92 100L60 108V150M92 100L150 150'],['Собака мордой вниз',72,112,'M44 146L100 72L150 146M58 128L44 146']]};
+const poseSvg=(k,i)=>{const p=poses[k][i];return`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${p[0]}"><path d="M-300 152H500V500H-300z" fill="${T[k].p}"/><path d="M22 150h156v7H22z" fill="#ff7387"/><path d="${p[3]}" fill="none" stroke="#fdd844" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${p[1]}" cy="${p[2]}" r="12" fill="${skin[1]}"/></svg>`};
+// Музыка для диско: простой бит прямо в браузере
+let ac,beat;const music=on=>{clearInterval(beat);if(!on){ac?.suspend().catch(()=>{});return}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});let n=0;const nt=(f,e,d,g,ty)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(e,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start();o.stop(t+d)};beat=setInterval(()=>{if(n%2===0)nt(140,45,.16,.5,'sine');else nt(6000,5000,.04,.04,'square');const b=[110,110,165,131,98,98,147,196][n%8];nt(b,b,.14,.12,'sawtooth');if(n%8===4)nt(440,660,.2,.05,'triangle');n++},240)}catch(e){}};
+
+// Состояние: обычный JSON, чтобы демо не сбрасывалось
+const fresh=()=>({name:'',v:'hello',tab:'fr',w:{},added:[],gone:{},bl:{},room:null,q:[],sheet:null,city:true,knock:null,toast:null,all:0,talk:null,k:0});
+let S=fresh();
+const all=()=>[...F,...S.added].filter(f=>!S.bl[f.id]),by=id=>[...F,...S.added].find(f=>f.id===id);
+const later=(ms,k,a)=>S.q.push({at:Date.now()+ms,k,a});
+const toast=t=>{S.toast=t;S.q=S.q.filter(x=>x.k!=='hush');later(2800,'hush')};
+const inRoom=id=>!!S.room&&S.room.m.includes(id);
+const lim=()=>T[S.room?.th]?.two?1:7;
+const enter=(ids,locked,th)=>{S.room={th,m:[...new Set(ids)].filter(i=>!S.bl[i]).slice(0,T[th]?.two?1:7),locked,act:null,mic:true,cam:true};S.v='room';S.sheet=null;S.knock=null;S.w={};S.all=0;S.q=S.q.filter(x=>x.k==='hush');later(6500,'visit');later(900,'talk')};
+const join=id=>{if(!S.room||inRoom(id))return;if(S.room.m.length>=lim())return toast(lim()===1?'Эта комната только для двоих':'В комнате уже 8 человек. В Премиуме будет до 15');S.room.m.push(id);delete S.w[id];toast(by(id).n+' заходит в комнату')};
+
+const wave=id=>{if(S.w[id])return;S.w[id]='sent';later(1100+Math.random()*2600,'reply',id)};
+const ev={
+hush(){S.toast=null},
+reply(id){const f=by(id);if(!f||S.w[id]!=='sent')return;const yes=f.g===1;S.w[id]=yes?'back':'no';if(yes&&S.room){S.room.locked?later(400,'letin',id):join(id)}else if(!S.all)toast(yes?f.n+' машет в ответ':f.n+' сейчас не может')},
+letin(id){join(id)},
+visit(){const r=S.room;if(!r)return;later(11000,'visit');if(S.knock||S.sheet||r.m.length>=Math.min(5,lim()))return;const f=all().find(f=>(f.g<=1)&&!inRoom(f.id)&&!S.gone[f.id]&&!S.w[f.id]);if(!f)return;if(r.locked)S.knock=f.id;else join(f.id)},
+talk(){if(!S.room)return;S.talk=pick(['me',...S.room.m]);later(2200,'talk')},
+bot(){botMove()},
+film(){const a=S.room?.act;if(a?.k==='film'&&a.i!=null&&S.room.m.length){a.log.push([pick(S.room.m),chat[a.n++%chat.length]]);if(a.n<9)later(6500,'film')}},
+live(){const a=S.room?.act;if(a?.k==='live'){a.r[Math.random()*3|0]++;later(1900,'live')}},
+enterLocked(){if(S.sheet?.k==='wait'){enter(['f11','f12'],true);toast('Жасур и Соня открывают дверь')}},
+answer(id){if(S.sheet?.k==='call'){enter([id],true);toast('Вы на связи')}},
+friend(id){const f=by(id);if(f){f.g=1;toast(f.n+' теперь у тебя в друзьях')}}
+};
+
+// Игра «Зет»
+const sym=['●','▲','■','★','Z'],cn=['жёлтый','розовый','голубой','зелёный'],vn={s:'⏸',r:'⇄',d:'+2',w:'Z'};
+const G=()=>S.room?.act?.k==='zet'?S.room.act:null;
+const nm=id=>id==='me'?'Ты':by(id).n;
+const draw=(g,id,n)=>{while(n--){if(!g.deck.length){const t=g.disc.pop();g.deck=shuf(g.disc);g.disc=[t]}if(g.deck.length)g.h[id].push(g.deck.pop())}};
+const newZet=()=>{while(S.room.m.length<Math.min(2,lim())){const f=all().find(f=>f.g<=1&&!inRoom(f.id));if(!f)break;S.room.m.push(f.id)}
+let d=[];for(let c=0;c<4;c++)for(const v of[1,2,3,4,5,6,7,8,9,'s','r','d'])d.push({c,v},{c,v});for(let i=0;i<4;i++)d.push({c:4,v:'w'});d=shuf(d).map((x,i)=>({...x,i}));
+const g={k:'zet',o:['me',...S.room.m.slice(0,3)],h:{},t:0,dir:1,deck:d,disc:[],win:null,drew:false,said:true,msg:'Твой ход: положи карту того же цвета или с тем же значком'};
+const f=d.findIndex(x=>typeof x.v==='number');g.disc=d.splice(f,1);g.col=g.disc[0].c;g.o.forEach(p=>{g.h[p]=[];draw(g,p,5)});S.room.act=g;S.q=S.q.filter(x=>x.k!=='bot')};
+const top_=g=>g.disc[g.disc.length-1],can=(g,c)=>c.c===4||c.c===g.col||c.v===top_(g).v;
+const adv=(g,n)=>{const l=g.o.length;g.t=(((g.t+g.dir*n)%l)+l)%l;g.drew=false;if(g.o[g.t]!=='me')later(1700,'bot')};
+const play=(g,p,c,col)=>{g.h[p]=g.h[p].filter(x=>x.i!==c.i);g.disc.push(c);g.col=c.c===4?col:c.c;const l=g.o.length;
+if(!g.h[p].length){g.win=p;return}
+if(p==='me')g.said=g.h.me.length!==1;
+const last=p!=='me'&&g.h[p].length===1;let m=c.c===4?nm(p)+': теперь цвет '+cn[col]:'';
+if(c.v==='d'){const n=g.o[(((g.t+g.dir)%l)+l)%l];draw(g,n,2);if(n==='me')g.said=true;m=nm(n)+': +2 карты и пропуск хода';adv(g,2)}
+else if(c.v==='s'){m=nm(g.o[(((g.t+g.dir)%l)+l)%l])+': пропуск хода';adv(g,2)}
+else if(c.v==='r'){g.dir*=-1;m='Ходим в другую сторону';adv(g,l===2?2:1)}else adv(g,1);
+g.msg=(last?nm(p)+' кричит «Talkz!» ':'')+(m||(g.o[g.t]==='me'?'Твой ход':'Ходит '+nm(g.o[g.t])))};
+const botMove=()=>{const g=G();if(!g||g.win)return;const p=g.o[g.t];if(p==='me')return;
+if(!g.said){draw(g,'me',2);g.said=true;toast('Не прозвучало «Talkz!». Две карты тебе')}
+let c=g.h[p].filter(x=>can(g,x)).sort((a,b)=>a.c-b.c)[0];if(!c){draw(g,p,1);const n=g.h[p].at(-1);if(n&&can(g,n))c=n}
+if(!c){adv(g,1);g.msg=nm(p)+' берёт карту. '+(g.o[g.t]==='me'?'Твой ход':'Ходит '+nm(g.o[g.t]));return}
+const cnt=[0,1,2,3].map(k=>g.h[p].filter(x=>x.c===k).length);play(g,p,c,cnt.indexOf(Math.max(...cnt)))};
+const cardIn=c=>`<small>${sym[c.c]}</small><span>${vn[c.v]||c.v}</span>`,cl=c=>`card k${c.c} ${typeof c.v==='string'?'t':''}`;
+const cardName=c=>c.c===4?'Z, любой цвет':cn[c.c]+' '+({s:'пропуск',r:'разворот',d:'плюс два'}[c.v]||c.v);
+
+const newQ=d=>{S.room.act={k:'q',d,o:shuf(decks[d].map((_,i)=>i)),n:0,up:false}};
+const startAct=k=>{if(!S.room)enter(['f0','f1'],false);S.sheet=null;if(k==='zet')newZet();if(k==='q')newQ({date:'Для двоих',lang:'Английский'}[S.room.th]||'Знакомство');if(k==='live')S.sheet={k:'host'};if(k==='film')S.room.act={k:'film',i:null,on:true,p:0,n:0,log:[]}};
+
+// Экраны
+const av=f=>`<span class="av">${face(f.look)}</span>`;
+const head=(t,x='')=>`<header class="pad row"><h1 class="grow">${t}</h1>${x}</header>`;
+const nav=()=>`<nav aria-label="Разделы">${[['fr','Друзья',ic.fr()],['rm','Комнаты',ic.room()],['gm','Игры',ic.game()],['me','Я',ic.me()]].map(([k,n,i])=>`<button data-a="tab:${k}" class="${S.tab===k?'on':''}" ${S.tab===k?'aria-current="page"':''}>${i}${n}</button>`).join('')}</nav>`;
+const wbtn=f=>{const s=S.w[f.id];if(f.g===9)return'';if(s==='sent')return`<button class="btn sm off" disabled>Машем…</button>`;if(s==='back')return`<button class="btn sm w" data-a="meet:${f.id}">Вместе</button>`;if(s==='no')return`<span class="soft">Не сейчас</span>`;return`<button class="btn sm" data-a="wave:${f.id}" aria-label="Помахать: ${esc(f.n)}">${ic.hand(22)}Помахать</button>`};
+const stat=f=>f.wait?'Заявка отправлена':S.w[f.id]==='back'?'Машет в ответ':f.g===9?'Не в сети':'<i class="dot"></i>В сети';
+const home=()=>{const on=all().filter(f=>f.g<=1),sent=on.filter(f=>S.w[f.id]),back=on.filter(f=>S.w[f.id]==='back');
+return `<div class="wavebox">${back.length?`<h2>Откликнулись ${back.length} из ${sent.length}</h2><div class="bar"><i style="width:${100*back.length/sent.length}%"></i></div><button class="btn full" data-a="gather">Собрать всех в комнату</button>`:sent.length?`<h2>Машем друзьям…</h2><div class="bar"><i style="width:4%"></i></div><button class="btn full" data-a="new">Открыть комнату</button>`:`<h2>${on.length} друзей в сети</h2><button class="btn full" data-a="waveall">${ic.hand()}Помахать всем</button><button class="btn full" style="background:#fff;color:var(--ink)" data-a="new">${ic.open()}Открыть свою комнату</button>`}</div>
+<div class="sec"><h2>Сейчас болтают</h2></div>
+${[[['f9','f10'],0],[['f11','f12'],1]].map(([m,l])=>`<div class="live row"><div class="stack">${m.map(i=>av(by(i))).join('')}</div><div class="grow" style="padding-left:10px"><h3>${m.map(i=>by(i).n).join(', ')}</h3><p class="soft">${l?'Закрытая комната':'Открытая комната'}</p></div><button class="btn sm ${l?'w':'y'}" data-a="${l?'knock':'joinopen'}">${l?ic.hand(22)+'Помахать':'Зайти'}</button></div>`).join('')}
+<div class="sec"><h2>Друзья</h2></div>
+${all().filter(f=>f.g<=1||f.g===9||f.wait).map(f=>`<div class="fr row ${f.g===9?'gray':''}"><button data-a="friend:${f.id}">${av(f)}<span><h3>${esc(f.n)}</h3><span class="soft">${stat(f)}</span></span></button>${wbtn(f)}</div>`).join('')}`};
+const pic=(c,t)=>`<span class="pic"><svg viewBox="0 0 58 58" aria-hidden="true"><rect x="6" y="8" width="30" height="42" rx="7" fill="#fff" transform="rotate(-12 21 29)"/><rect x="20" y="7" width="32" height="45" rx="7" fill="${c}" stroke="#fff" stroke-width="3" transform="rotate(8 36 29)"/><text x="36" y="39" text-anchor="middle" font-size="25" font-weight="900" fill="#26004f">${t}</text></svg></span>`;
+const games=()=>`<button class="gm hot" data-a="act:zet">${pic('#ff7387','Z')}<span><h3>Зет</h3><span class="soft">Карты: цвет к цвету, значок к значку. Осталась одна? Кричи «Talkz!»</span></span></button>
+<button class="gm" data-a="act:q">${pic('#fdd844','?')}<span><h3>Вопросы</h3><span class="soft">Тяните карточки и отвечайте по кругу. 5 колод</span></span></button>
+<div class="sec"><h2>Появятся позже</h2></div>
+${[['Бильярд','#43dba0','8'],['Прыг-птичка','#4cc3ff','^'],['Догонялки','#ff9d52','»']].map(g=>`<div class="gm wait">${pic(g[1],g[2])}<span><h3>${g[0]}</h3><span class="soft">Пока только идея</span></span></div>`).join('')}
+<button class="btn full" style="margin-top:14px" data-a="sheet:prem">Сколько игр будет в Премиуме</button>`;
+const rooms=()=>`<p class="soft">Выбери настроение, позови друзей и реши, открытая это комната или закрытая.</p>${Object.keys(T).map(k=>`<button class="rm" style="background:${T[k].p}" data-a="theme:${k}">${tsc(k)}<span><h2>${T[k].n}</h2><span class="soft">${T[k].d}</span></span></button>`).join('')}`;
+const meTab=()=>`<div class="row" style="padding:4px 0 14px"><span class="av" style="width:84px;height:84px;border-radius:28px">${face(14)}</span><div><h2>${esc(S.name)}</h2><p class="soft">${all().filter(f=>!f.wait).length} друзей</p></div></div>
+<button class="opt" data-a="city" role="switch" aria-checked="${S.city}"><span class="grow"><h3>Показывать мой город</h3><span class="soft">Друзья видят только город, без точного адреса</span></span><span class="sw ${S.city?'on':''}"></span></button>
+<button class="gm hot" data-a="sheet:prem">${pic('#fff','+')}<span><h3>Talkz Премиум</h3><span class="soft">Больше людей, игр и времени</span></span></button>
+<button class="btn full" style="margin-top:14px" data-a="reset">Начать демо сначала</button>
+<p class="soft" style="margin-top:16px">Это прототип. Друзья, комнаты и фильмы вымышленные, камера и микрофон не включаются.</p>`;
+
+const tiles=r=>{const g=G(),ids=g?[...g.o,...r.m.filter(i=>!g.o.includes(i))]:['me',...r.m];return ids.map(id=>{const t=g&&!g.win?g.o[g.t]===id:S.talk===id&&(id!=='me'||r.mic);
+return `<div class="tile ${t?'talk':''}">${id==='me'?(r.cam?face(14,t&&!g):`<div class="camoff">${esc(S.name[0]||'Я')}</div>`):face(by(id).look,t&&!g)}${g&&g.h[id]?`<span class="cnt">${g.h[id].length}</span>`:''}<span class="nm">${id==='me'?'Ты':esc(by(id).n)}</span></div>`}).join('')};
+const act=r=>{const a=r.act;if(!a)return'';
+if(a.k==='zet'){const my=a.o[a.t]==='me'&&!a.win,t=top_(a);
+if(a.win)return`<div class="table"><div class="card k0 t" style="transform:rotate(-8deg) scale(1.4)"><span>Z!</span></div><h1>${a.win==='me'?'Победа твоя!':esc(nm(a.win))+' выигрывает'}</h1><button class="btn y" data-a="act:zet">Сыграть ещё</button><button class="btn off" data-a="stop">Вернуться к разговору</button></div>`;
+return`<div class="table"><p>${esc(a.msg)}</p><div class="row big2" style="gap:18px"><button class="card back" data-a="draw" aria-label="Взять карту"><span>Z</span></button><div class="${cl(t)}" role="img" aria-label="На столе ${cardName(t)}">${cardIn(t)}</div></div><div class="row"><span class="card k${a.col} t" style="width:34px;height:34px;border-width:3px;font-size:16px;border-radius:10px"><span>${sym[a.col]}</span></span><b>Сейчас ${cn[a.col]}</b></div>
+${!a.said?`<button class="btn y" data-a="shout">Крикнуть «Talkz!»</button>`:my&&a.drew?`<button class="btn w" data-a="pass">Пропустить ход</button>`:`<p class="soft">${my?'Нечем ходить? Нажми на колоду':'Подожди свой ход'}</p>`}</div>
+<div class="hand2">${a.h.me.map(c=>`<button class="${cl(c)} ${my&&can(a,c)?'ok':my?'nope':''}" data-a="card:${c.i}" aria-label="${cardName(c)}">${cardIn(c)}</button>`).join('')}</div>`}
+if(a.k==='q'){const ids=['me',...r.m],id=ids[a.n%ids.length],q=decks[a.d][a.o[a.n%a.o.length]];
+return`<div class="decks">${Object.keys(decks).map(d=>`<button class="btn sm ${d===a.d?'y':''}" data-a="deck:${d}">${d}</button>`).join('')}</div>
+${a.up?`<div class="q"><div class="who"><span class="av">${face(id==='me'?20:by(id).look)}</span>${id==='me'?'Отвечаешь ты':'Отвечает '+esc(by(id).n)}</div><p>${q}</p><span style="color:#6a4a96">${a.d}</span></div><div class="two" style="padding:12px 26px 6px"><button class="btn" data-a="qskip">Другой вопрос</button><button class="btn y" data-a="qnext">Дальше</button></div>`
+:`<button class="q shut" data-a="qup"><span style="font-size:120px;font-weight:900;line-height:1">?</span><h2>${id==='me'?'Твоя очередь':'Очередь: '+esc(by(id).n)}</h2><span>Нажми, чтобы вытянуть карточку</span></button><div style="height:14px"></div>`}`}
+if(a.k==='live'){const me=a.h==='me',ps=poses[r.th];return`<div class="air">${ps?poseSvg(r.th,a.p):face(me?14:by(a.h).look,true)}<span class="tag">${me?'Ты в эфире':'Ведёт '+esc(by(a.h).n)}</span><div class="pose">${ps?`<h2 class="grow">${ps[a.p][0]}</h2>`:`<span class="grow">${me?'Все в комнате видят тебя крупно':'Все смотрят один эфир'}</span>`}<span id="lt" ${ps?'':'hidden'}></span></div></div>
+<div class="rea">${[['heart','Сердце'],['fire','Звезда'],['hand','Помахать']].map((x,i)=>`<button class="btn sm" data-a="react:${i}" aria-label="${x[1]}">${ic[x[0]]()}<span id="lr${i}"></span></button>`).join('')}<button class="btn sm y" data-a="sheet:host">Передать</button></div>`}
+if(a.i==null)return`<div class="body"><h2>Что смотрим?</h2>${films.map((f,i)=>`<button class="gm" data-a="film:${i}"><span style="width:112px;border-radius:14px;overflow:hidden;flex:none">${scene(i)}</span><span><h3>${f[0]}</h3><span class="soft">${f[1]}</span></span></button>`).join('')}<div class="gm wait"><span><h3>Канал Talkz</h3><span class="soft">Идея: подборка видео партнёров с YouTube и Rutube, которую можно включить всей комнате</span></span></div><div class="gm wait"><span><h3>Свой онлайн-кинотеатр</h3><span class="soft">Идея: каждый входит под своей подпиской, а Talkz включает фильм у всех одновременно. Ещё обдумываем</span></span></div><p class="soft" style="margin-top:14px">Фильмы вымышленные. Бесплатно можно смотреть до 2 часов подряд, в Премиуме без ограничений.</p></div>`;
+return`<div class="film ${a.on?'go':''}">${scene(a.i)}<div class="pl"><button class="ib" data-a="pp" aria-label="${a.on?'Пауза для всех':'Включить для всех'}">${a.on?ic.pause():ic.play()}</button><div class="grow" id="fbar"></div></div></div><div id="log" aria-live="polite"></div><form class="say" data-f="chat"><input type="text" id="msg" maxlength="120" placeholder="Написать всем" aria-label="Сообщение" autocomplete="off"><button class="ib" style="background:var(--y);color:var(--ink)" aria-label="Отправить">${ic.send()}</button></form>`};
+
+const sheet=()=>{const s=S.sheet;if(!s)return'';const f=s.id&&by(s.id);let h='';
+if(s.k==='friend')h=`<div class="row"><span class="av" style="width:88px;height:88px;border-radius:28px">${face(f.look)}</span><div><h1>${esc(f.n)}</h1><p class="soft">${f.g===9?'Не в сети':f.wait?'Ещё не в друзьях':'В сети, '+['Ташкент','Самарканд','Бухара'][f.look%3]}</p></div></div>${f.g<=1?`<button class="btn y full" data-a="wave1:${f.id}">${ic.hand()}Помахать</button><button class="btn full" data-a="call:${f.id}">${ic.call()}Позвонить сразу</button><p class="soft">Помахать значит сказать «привет». Звонок начнётся, только если оба захотят.</p>`:''}<div class="two"><button class="btn off" data-a="report:${f.id}">Пожаловаться</button><button class="btn off" data-a="block:${f.id}">Заблокировать</button></div>`;
+if(s.k==='call'||s.k==='wait')h=`<div style="display:grid;justify-items:center;gap:14px;text-align:center"><span class="av" style="width:130px;height:130px;border-radius:44px">${face(s.k==='call'?f.look:11)}</span><h1>${s.k==='call'?'Звоним: '+esc(f.n):'Машем в закрытую комнату'}</h1><p class="soft">${s.k==='call'?'Ждём ответа…':'Жасур и Соня решают, впустить тебя или нет'}</p></div><button class="btn full" data-a="close">Отменить</button>`;
+if(s.k==='add')h=`<h1>Добавить друга</h1><form data-f="add" style="display:grid;gap:12px"><input type="text" id="nick" maxlength="18" placeholder="Имя или ник" aria-label="Имя или ник" autocomplete="off"><button class="btn y">Отправить заявку</button></form>`;
+if(s.k==='invite'){const l=all().filter(f=>f.g<=1&&!inRoom(f.id));h=`<h1>Позвать в комнату</h1>${l.map(f=>`<div class="row"><span class="av">${face(f.look)}</span><h3 class="grow">${esc(f.n)}</h3>${S.w[f.id]==='back'?'<span class="soft">Заходит</span>':wbtn(f)}</div>`).join('')||'<p>Все, кто в сети, уже здесь.</p>'}`}
+if(s.k==='host')h=`<h1>Кто ведёт эфир?</h1><p class="soft">Один показывает, остальные смотрят. Передать эфир можно в любой момент.</p>${['me',...S.room.m].map(i=>`<div class="row"><span class="av">${face(i==='me'?14:by(i).look)}</span><h3 class="grow">${i==='me'?'Ты':esc(by(i).n)}</h3><button class="btn sm ${i==='me'?'y':''}" data-a="host:${i}">Выбрать</button></div>`).join('')}`;
+if(s.k==='theme'){const t=T[s.t];h=`<div style="border-radius:22px;overflow:hidden">${tsc(s.t)}</div><h1>${t.n}</h1><p>${t.d}</p><button class="opt" style="padding:4px 0" data-a="tlock" role="switch" aria-checked="${!!s.l}"><span class="grow"><h3>Закрытая комната</h3><span class="soft">${s.l?'Войти можно, только если впустишь':'Друзья заходят сами'}</span></span><span class="sw ${s.l?'on':''}"></span></button><button class="btn y full" data-a="tgo">Открыть комнату</button>`}
+if(s.k==='color')h=`<h1>Выбери цвет</h1><div class="cols">${cn.map((n,i)=>`<button class="k${i}" data-a="col:${i}" aria-label="${n}">${sym[i]}</button>`).join('')}</div>`;
+if(s.k==='prem')h=`<h1>Talkz Премиум</h1><div class="cmp"><b></b><b>Бесплатно</b><b class="pr">Премиум</b>${[['Людей в комнате','8','15'],['Игры','3','10'],['Время игры','с лимитом','без лимита'],['Кино вместе','2 часа','без лимита']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span><span class="pr">${r[2]}</span>`).join('')}</div><p class="soft">Цену ещё нужно придумать. Купить в прототипе нельзя.</p>`;
+return`<div class="veil" data-a="${s.k==='color'?'':'close'}"></div><div class="sh" role="dialog" aria-modal="true">${h}${['friend','add','invite','prem','host','theme'].includes(s.k)?'<button class="btn full" data-a="close">Закрыть</button>':''}</div>`};
+
+const frame={hello:()=>`<div class="hello">${logo}<form data-f="hello"><h1>Друзья уже здесь. Помаши им!</h1><input type="text" id="name" maxlength="18" placeholder="Как тебя зовут?" aria-label="Твоё имя" autocomplete="off"><button class="btn y full">Войти</button><p class="soft">Это прототип: друзья нарисованные, настоящих звонков пока нет.</p></form></div>`,
+main:()=>'<div id="m-head"></div><div class="body" id="m-body"></div><div id="m-nav"></div>',
+room:()=>'<div id="r-head"></div><div id="r-tiles"></div><div id="r-act"></div><div id="r-scene"></div><div id="r-dock"></div>'};
+let lastTab;
+const render=()=>{const th=S.v==='room'&&T[S.room.th],ps=$('phone').style;ps.setProperty('--p',th?th.p:'#5c00b8');ps.setProperty('--deep',th?th.q:'#3b0080');if(beat&&!S.room?.mu){music(false);beat=0}
+put('scr',frame[S.v]());
+if(S.v==='main'){put('m-head',S.tab==='fr'?head('Привет, '+esc(S.name)+'!',`<button class="ib" data-a="sheet:add" aria-label="Добавить друга">${ic.plus()}</button>`):head({gm:'Игры',rm:'Комнаты',me:'Профиль'}[S.tab]));put('m-body',{fr:home,rm:rooms,gm:games,me:meTab}[S.tab]());put('m-nav',nav());if(lastTab!==S.tab){$('m-body').scrollTop=0;lastTab=S.tab}}
+if(S.v==='room'){const r=S.room,a=r.act,n=r.m.length+1;
+put('r-head',`<div class="row"><button class="lock ${r.locked?'c':''}" data-a="lock" aria-pressed="${r.locked}">${r.locked?ic.lock():ic.open()}${r.locked?'Закрытая':'Открытая'}</button><span class="soft grow">${n} из ${lim()+1}</span>${a?`<button class="btn sm" data-a="stop">${a.k==='zet'?'Закончить':'Свернуть'}</button>`:''}</div>${a?'':`${r.th?`<h2 style="margin-top:10px">${T[r.th].n}</h2>`:''}<p class="soft" style="margin-top:6px">${r.locked?'Друзья машут, а ты решаешь, кого впустить':'Друзья заходят сами'}</p>`}`);
+$('r-tiles').className=a?'strip':'big '+(n<=2?'c1':'c2');put('r-tiles',tiles(r));
+const sc=document.querySelector('.hand2')?.scrollLeft||0;put('r-act',act(r));const hn=document.querySelector('.hand2');if(hn)hn.scrollLeft=sc;
+if(a?.k==='film'&&a.i!=null){const m=a.p|0;put('fbar',`<div class="bar"><i style="width:${100*a.p/films[a.i][2]}%"></i></div><span class="soft">${a.on?'Идёт у всех одновременно':'Пауза у всех'}, ${m} мин</span>`);const L=$('log'),h=a.log.map(([i,t])=>`<p class="${i==='me'?'me':''}">${i==='me'?'':'<b>'+esc(by(i).n)+'</b> '}${esc(t)}</p>`).join('');if(L._h!==h){put('log',h);L.scrollTop=1e6}}
+const sc2=r.th&&!a;$('r-scene').className=r.mu?'lit':'';put('r-scene',sc2?tsc(r.th)+(r.th==='disco'?`<button class="btn sm y" data-a="music">${r.mu?ic.pause():ic.play()}Музыка</button>`:''):'');
+if(a?.k==='live'){put('lt','0:'+String(Math.max(0,Math.ceil(a.t))).padStart(2,'0'));a.r.forEach((x,i)=>put('lr'+i,String(x)))}
+put('r-dock',`${a?'':`<div class="dock">${[['act:zet','Зет',ic.game()],['act:q','Вопросы',ic.q()],['act:film','Кино',ic.film()],['act:live','Эфир',ic.air()],['sheet:invite','Позвать',ic.plus()]].map(b=>`<button data-a="${b[0]}">${b[2]}${b[1]}</button>`).join('')}</div>`}<div class="ctl"><button class="ib ${r.mic?'':'no'}" data-a="mic" aria-label="${r.mic?'Выключить':'Включить'} микрофон">${ic.mic(r.mic)}</button><button class="ib ${r.cam?'':'no'}" data-a="cam" aria-label="${r.cam?'Выключить':'Включить'} камеру">${ic.cam(r.cam)}</button><button class="ib bye" data-a="leave" aria-label="Выйти из комнаты">${ic.bye()}</button></div>`)}
+const k=S.knock&&by(S.knock);put('knock',k?`<div class="kn"><div class="row"><span class="av">${face(k.look)}</span><div class="grow"><h2>${esc(k.n)} машет тебе</h2><p>Впустить в комнату?</p></div><span class="hand">${ic.hand(40)}</span></div><div class="two"><button class="btn" data-a="deny">Не сейчас</button><button class="btn y" data-a="allow">Впустить</button></div></div>`:'');
+put('toast',S.toast?`<div>${esc(S.toast)}</div>`:'');
+put('sheet',sheet())};
+
+const A={
+tab(k){S.tab=k},sheet(k){S.sheet={k}},close(){S.sheet=null},friend(id){S.sheet={k:'friend',id}},
+wave,wave1(id){S.sheet=null;wave(id);toast('Машем: '+by(id).n)},
+waveall(){S.all=1;all().filter(f=>f.g<=1).forEach(f=>wave(f.id))},
+gather(){enter(all().filter(f=>S.w[f.id]==='back').map(f=>f.id),false)},meet(id){enter([id],false)},
+new(){const s=all().filter(f=>S.w[f.id]).map(f=>f.id);enter([],false);s.forEach(wave)},joinopen(){enter(['f9','f10'],false)},
+knock(){S.sheet={k:'wait'};later(2600,'enterLocked')},call(id){S.sheet={k:'call',id};later(2400,'answer',id)},
+city(){S.city=!S.city},reset(){S=fresh()},
+lock(){const r=S.room;r.locked=!r.locked;S.q=S.q.filter(x=>x.k!=='visit');later(3500,'visit');if(!r.locked&&S.knock){const k=S.knock;S.knock=null;join(k)}toast(r.locked?'Теперь без приглашения не зайти':'Дверь открыта для друзей')},
+allow(){const k=S.knock;S.knock=null;join(k)},deny(){S.gone[S.knock]=1;S.knock=null;toast('Ответили мягко: «сейчас не получится»')},
+mic(){S.room.mic=!S.room.mic},cam(){S.room.cam=!S.room.cam},stop(){S.room.act=null;S.q=S.q.filter(x=>x.k!=='bot'&&x.k!=='film'&&x.k!=='live')},
+leave(){S.room=null;S.v='main';S.tab='fr';S.knock=null;S.sheet=null;S.w={};S.gone={};S.q=[];toast('Разговор окончен')},
+report(id){S.sheet=null;toast('Жалоба отправлена (в прототипе она никуда не уходит)')},block(id){S.sheet=null;S.bl[id]=1;delete S.w[id];toast(by(id).n+' в блокировке. Вернуть можно, начав демо сначала')},
+act:startAct,theme(t){S.sheet={k:'theme',t,l:!!T[t].lock}},tlock(){S.sheet.l=!S.sheet.l},tgo(){const{t,l}=S.sheet;enter(all().filter(f=>f.g===1).slice(0,T[t].two?1:3).map(f=>f.id),l,t);if(t==='film')startAct('film');if(poses[t]){A.host(S.room.m[0]||'me')}else if(S.room.m.length) toast(T[t].two?by(S.room.m[0]).n+' уже здесь':'Друзья уже здесь')},
+host(h){S.sheet=null;S.q=S.q.filter(x=>x.k!=='live');S.room.act={k:'live',h,p:0,t:30,r:[3,1,2]};later(1900,'live')},react(i){S.room.act.r[i]++},music(){S.room.mu=!S.room.mu;music(S.room.mu)},
+card(i){const g=G();if(!g||g.win||g.o[g.t]!=='me')return;const c=g.h.me.find(x=>x.i==i);if(!c||!can(g,c))return toast('Эта карта сейчас не подходит');if(c.c===4)S.sheet={k:'color',i:c.i};else play(g,'me',c)},
+col(k){const g=G(),c=g?.h.me.find(x=>x.i===S.sheet?.i);S.sheet=null;if(c)play(g,'me',c,+k)},
+draw(){const g=G();if(!g||g.win||g.o[g.t]!=='me')return;if(g.drew)return toast('Карта уже взята: сыграй или пропусти ход');draw(g,'me',1);const c=g.h.me.at(-1);if(can(g,c)){g.drew=true;g.msg='Эта карта подходит, можно сыграть'}else{adv(g,1);g.msg='Не подошла. Ходит '+nm(g.o[g.t])}},
+pass(){const g=G();if(g){adv(g,1);g.msg='Ходит '+nm(g.o[g.t])}},shout(){G().said=true;toast('Talkz! Все слышали')},
+deck:d=>newQ(d),qup(){S.room.act.up=true},qnext(){const a=S.room.act;a.n++;a.up=false},qskip(){const a=S.room.act,i=a.n%a.o.length;a.o.push(...a.o.splice(i,1))},
+film(i){const a=S.room.act;a.i=+i;a.p=0;a.n=0;a.log=[];S.q=S.q.filter(x=>x.k!=='film');later(1800,'film')},pp(){S.room.act.on=!S.room.act.on}};
+const forms={
+hello(){S.name=$('name').value.trim()||'друг';S.v='main'},
+add(){const n=$('nick').value.trim();if(!n)return $('nick').focus();const id='n'+Date.now();S.added.push({id,n,g:8,look:15+S.added.length,wait:true});S.sheet=null;toast('Заявка отправлена');later(3000,'friend',id)},
+chat(){const m=$('msg'),t=m.value.trim();if(!t)return;S.room.act.log.push(['me',t]);m.value=''}};
+ev.friend=(f=>id=>{const x=by(id);if(x)delete x.wait;f(id)})(ev.friend);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!b.dataset.a)return;const[k,...v]=b.dataset.a.split(':');A[k](v.join(':'));render()});
+document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.dataset.f]?.();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet&&S.sheet.k!=='color'){S.sheet=null;render()}});
+const tick=()=>{const n=Date.now(),d=S.q.filter(x=>x.at<=n);const a=S.room?.act;let ch=d.length;if(a?.k==='film'&&a.i!=null&&a.on&&a.p<films[a.i][2]){a.p+=.05;ch=1}if(a?.k==='live'&&poses[S.room.th]){a.t-=.25;if(a.t<=0){a.t=30;a.p=(a.p+1)%3}ch=1}if(d.length){S.q=S.q.filter(x=>x.at>n);d.forEach(x=>ev[x.k](x.a))}if(ch)render()};
+const start=d=>{if(d&&d.S)S=d.S;if(S.room)S.room.mu=false;$('sidelogo').innerHTML=logo;render();setInterval(tick,250)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
